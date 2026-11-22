@@ -29,6 +29,7 @@ public class WeatherAiFragment extends Fragment {
     private CheckBox cbBgWeatherAlerts;
     private EditText etChatInput;
     private AlertPrefs alertPrefs;
+    private boolean updatingBgCheckbox = false;
 
     @Nullable
     @Override
@@ -48,6 +49,7 @@ public class WeatherAiFragment extends Fragment {
         cbBgWeatherAlerts.setChecked(alertPrefs.isEnabled());
         refreshBgAlertStatusText();
         cbBgWeatherAlerts.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (updatingBgCheckbox) return;
             alertPrefs.setEnabled(isChecked);
             WeatherAlertScheduler.apply(requireContext());
             if (isChecked) {
@@ -119,8 +121,19 @@ public class WeatherAiFragment extends Fragment {
         refreshBgAlertStatusText();
     }
 
+    @Override
+    public void onHiddenChanged(boolean hidden) {
+        super.onHiddenChanged(hidden);
+        if (!hidden) refreshBgAlertStatusText();
+    }
+
     private void refreshBgAlertStatusText() {
         if (tvBgAlertStatus == null || alertPrefs == null) return;
+        if (cbBgWeatherAlerts != null && cbBgWeatherAlerts.isChecked() != alertPrefs.isEnabled()) {
+            updatingBgCheckbox = true;
+            cbBgWeatherAlerts.setChecked(alertPrefs.isEnabled());
+            updatingBgCheckbox = false;
+        }
         if (!alertPrefs.isEnabled()) {
             tvBgAlertStatus.setText("Background weather checks paused by user.");
             return;

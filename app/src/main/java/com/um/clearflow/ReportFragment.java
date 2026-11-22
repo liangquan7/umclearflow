@@ -503,20 +503,24 @@ public class ReportFragment extends Fragment {
         }
         final String desc = descInput.isEmpty() ? "Reported via UM-ClearFlow mobile client." : descInput;
 
-        final String locationStr = spinnerLocation.getSelectedItem().toString();
+        final String rawLocationStr = spinnerLocation.getSelectedItem().toString();
+        final String cleanLandmark = COORD_PATTERN.matcher(rawLocationStr).replaceAll("").trim();
         final String selectedType = spinnerHazardType.getSelectedItem().toString();
 
         // Prefer real GPS; otherwise parse the chosen landmark's coordinates. Never random.
         double latTmp = 3.1281, lonTmp = 101.6505;
+        final String locationStr;
         if (realGpsLat != null && realGpsLon != null) {
             latTmp = realGpsLat;
             lonTmp = realGpsLon;
+            locationStr = cleanLandmark + " [Live GPS]";
         } else {
-            Matcher m = COORD_PATTERN.matcher(locationStr);
+            Matcher m = COORD_PATTERN.matcher(rawLocationStr);
             if (m.find()) {
                 latTmp = Double.parseDouble(m.group(1));
                 lonTmp = Double.parseDouble(m.group(2));
             }
+            locationStr = cleanLandmark;
         }
         final double lat = latTmp, lon = lonTmp;
 

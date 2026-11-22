@@ -131,6 +131,7 @@ public class MapFragment extends Fragment {
     private String cachedRouteKey = null;
     private RouteResult cachedRoute = null;
     private String userAgent = "UM-ClearFlow";
+    private String lastSyncedMobilityPref = "";
 
     private GeoPoint myLocation = null;
     private float myAccuracyM = 0f;
@@ -222,14 +223,7 @@ public class MapFragment extends Fragment {
         ArrayAdapter<String> modeAdapter = new ArrayAdapter<>(
                 requireContext(), android.R.layout.simple_spinner_dropdown_item, MOBILITY_MODES);
         spinnerMobilityMode.setAdapter(modeAdapter);
-        String savedPref = CampusRepository.getInstance()
-                .getProfileField("mobility_pref", "Walking (Pedestrian / Covered Walkway)");
-        for (int i = 0; i < MOBILITY_MODES.length; i++) {
-            if (MOBILITY_MODES[i].toLowerCase(Locale.ROOT).contains(savedPref.toLowerCase(Locale.ROOT).split(" ")[0])) {
-                spinnerMobilityMode.setSelection(i, false);
-                break;
-            }
-        }
+        syncMobilityFromProfileIfChanged(false);
 
         Integer savedO = viewModel.getOriginIndex().getValue();
         Integer savedD = viewModel.getDestinationIndex().getValue();
@@ -809,11 +803,36 @@ public class MapFragment extends Fragment {
         return null;
     }
 
+    private void syncMobilityFromProfileIfChanged(boolean triggerRender) {
+        if (spinnerMobilityMode == null) return;
+        String savedPref = CampusRepository.getInstance()
+                .getProfileField("mobility_pref", "Walking (Pedestrian / Covered Walkway)");
+        if (savedPref.equals(lastSyncedMobilityPref)) return;
+        lastSyncedMobilityPref = savedPref;
+        String firstWord = savedPref.toLowerCase(Locale.ROOT).split(" ")[0];
+        for (int i = 0; i < MOBILITY_MODES.length; i++) {
+            if (MOBILITY_MODES[i].toLowerCase(Locale.ROOT).contains(firstWord)) {
+                spinnerMobilityMode.setSelection(i, false);
+                if (triggerRender) renderMapOverlays();
+                break;
+            }
+        }
+    }
+
     // ------------------------------------------------------------------ Lifecycle
+
+    @Override
+    public void onHiddenChanged(boolean hidden) {
+        super.onHiddenChanged(hidden);
+        if (!hidden) {
+            syncMobilityFromProfileIfChanged(true);
+        }
+    }
 
     @Override
     public void onResume() {
         super.onResume();
+        syncMobilityFromProfileIfChanged(false);
         if (mapView != null) mapView.onResume();
     }
 

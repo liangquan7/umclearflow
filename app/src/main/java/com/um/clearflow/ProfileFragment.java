@@ -117,8 +117,9 @@ public class ProfileFragment extends Fragment {
             Toast.makeText(getContext(), "Syncing with the ClearFlow server…", Toast.LENGTH_SHORT).show();
         });
         viewModel.getSyncStatus().observe(getViewLifecycleOwner(), s -> tvPrivacyInfo.setText(
-                s + "\nReports are saved on this device first and then synced to the ClearFlow server. "
-                        + "JPPHB dispatch is not connected."));
+                s + "\nReports are saved locally in SQLite first and synced to the ClearFlow server (JPPHB dispatch is not connected). "
+                        + "When online, submitted photos and chat prompts are processed by the ClearFlow backend / Claude AI; "
+                        + "stored photos have EXIF metadata stripped and reporter emails are masked for other users (PDPA)."));
         setupBackgroundAlerts(view);
         observeViewModel();
 
@@ -290,6 +291,8 @@ public class ProfileFragment extends Fragment {
         });
     }
 
+    private boolean updatingBgSwitch = false;
+
     private void setupBackgroundAlerts(View view) {
         swBgAlerts = view.findViewById(R.id.sw_bg_alerts);
         tvBgAlertStatus = view.findViewById(R.id.tv_bg_alert_status);
@@ -300,6 +303,7 @@ public class ProfileFragment extends Fragment {
 
         swBgAlerts.setChecked(prefs.isEnabled());
         swBgAlerts.setOnCheckedChangeListener((b, on) -> {
+            if (updatingBgSwitch) return;
             prefs.setEnabled(on);
             WeatherAlertScheduler.apply(app);
             refreshBackgroundAlertStatus();
@@ -326,6 +330,11 @@ public class ProfileFragment extends Fragment {
     private void refreshBackgroundAlertStatus() {
         if (tvBgAlertStatus == null || !isAdded()) return;
         AlertPrefs prefs = new AlertPrefs(requireContext());
+        if (swBgAlerts != null && swBgAlerts.isChecked() != prefs.isEnabled()) {
+            updatingBgSwitch = true;
+            swBgAlerts.setChecked(prefs.isEnabled());
+            updatingBgSwitch = false;
+        }
         StringBuilder sb = new StringBuilder();
         if (!androidx.core.app.NotificationManagerCompat.from(requireContext()).areNotificationsEnabled()) {
             sb.append("⚠️ Notifications are blocked for this app, so alerts cannot be shown. Enable them in system settings.\n");
