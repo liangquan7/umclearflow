@@ -471,8 +471,12 @@ public class CampusRepository {
         executorService.execute(() -> {
             synchronized (reportsList) {
                 String nowTime = new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date());
-                for (HazardReport existing : reportsList) {
-                    if (!"Resolved".equalsIgnoreCase(existing.status)
+                // When a backend is configured, let it merge full reports and share severity updates.
+                List<HazardReport> localCandidates =
+                        syncClient == null ? reportsList : Collections.emptyList();
+                for (HazardReport existing : localCandidates) {
+                    if (!isDemoSeed(existing)
+                            && !"Resolved".equalsIgnoreCase(existing.status)
                             && existing.hazardType.equalsIgnoreCase(newReport.hazardType)) {
                         double distMeters = calculateDistanceMeters(
                                 existing.latitude, existing.longitude,
@@ -487,11 +491,9 @@ public class CampusRepository {
                                 dbHelper.getWritableDatabase().insertWithOnConflict(
                                         "user_votes", null, cv, SQLiteDatabase.CONFLICT_IGNORE);
                             }
-                            boolean attachedPhoto = false;
                             if ((existing.photoUri == null || existing.photoUri.isEmpty())
                                     && newReport.photoUri != null && !newReport.photoUri.isEmpty()) {
                                 existing.photoUri = newReport.photoUri;
-                                attachedPhoto = true;
                             }
                             boolean upgradedToCritical = !"Critical".equalsIgnoreCase(existing.severity)
                                     && "Critical".equalsIgnoreCase(newReport.severity);
@@ -503,11 +505,6 @@ public class CampusRepository {
                                     + (upgradedToCritical ? ", escalated to Critical)" : ")");
                             insertOrUpdateReportDb(existing);
                             publishSnapshotLocked();
-                            // Server dedupes votes per device, so this is safe to resend
-                            enqueueOp("UPVOTE", existing.id, payload("demo", false));
-                            if (attachedPhoto) {
-                                enqueueOp("PHOTO", existing.id, payload("path", existing.photoUri));
-                            }
                             if (upgradedToCritical) {
                                 sendLocalAlertNotification(
                                         "⚠️ Hazard Escalated to Critical",
@@ -537,6 +534,12 @@ public class CampusRepository {
         });
     }
 
+    private static boolean isDemoSeed(HazardReport report) {
+        return "CF-101".equals(report.id)
+                || "CF-102".equals(report.id)
+                || "CF-103".equals(report.id);
+    }
+
     // FR 2.2: 一人一票 Upvote 防刷
     public boolean hasUpvoted(String reportId) {
         synchronized (reportsList) {
@@ -557,7 +560,7 @@ public class CampusRepository {
                             cv.put("report_id", id);
                             cv.put("vote_type", "UPVOTE");
                             dbHelper.getWritableDatabase().insertWithOnConflict(
-                                     "user_votes", null, cv, SQLiteDatabase.CONFLICT_IGNORE);
+                                    "user_votes", null, cv, SQLiteDatabase.CONFLICT_IGNORE);
                         }
                         insertOrUpdateReportDb(r);
                         enqueueOp("UPVOTE", id, payload("demo", false));

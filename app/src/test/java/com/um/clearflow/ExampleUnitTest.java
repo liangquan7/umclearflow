@@ -74,34 +74,34 @@ public class ExampleUnitTest {
     }
 
     @Test
-    public void testDuplicateMergeEscalatesCriticalAndRecordsUpvote_FR2_1_FR2_2() throws InterruptedException {
+    public void realReportsMergeLocallyWithoutMergingIntoDemoSeed()
+            throws InterruptedException {
         CampusRepository repo = CampusRepository.getInstance();
-        Thread.sleep(150);
 
-        // Submit a Critical Blocked Drain report within 50m of CF-102 (which starts as Medium at 3.1281, 101.6505)
-        HazardReport duplicateCrit = new HazardReport(
-                "CF-TEST-MERGE",
-                "Overflowing drain grate at FCSIT",
-                "Water overflowing onto walkway",
-                "FCSIT & Central Library (3.1281, 101.6505)",
-                "Blocked Drain",
-                "Critical",
-                "Submitted",
-                3.12815, 101.65055,
-                "Today, 15:00",
-                1, 0, 0.90,
-                "Critical overflow",
-                "tester@siswa.um.edu.my",
-                "Today, 15:00 • Submitted",
-                "/data/user/0/com.um.clearflow/files/report_photos/CF-TEST-MERGE.jpg"
-        );
-        repo.addReport(duplicateCrit);
-        Thread.sleep(150);
+        repo.addReport(new HazardReport(
+                "CF-TEST-REAL", "Blocked drain at FCSIT", "Water on the walkway",
+                "FCSIT & Central Library", "Blocked Drain", "Medium", "Submitted",
+                3.12810, 101.65050, "Today, 14:55", 1, 0.8, "Field report"
+        ));
+        repo.addReport(new HazardReport(
+                "CF-TEST-NEARBY", "Overflowing drain at FCSIT", "Water rising",
+                "FCSIT & Central Library", "Blocked Drain", "Critical", "Submitted",
+                3.12815, 101.65055, "Today, 15:00", 1, 0.9, "Field report"
+        ));
 
-        assertTrue("Merged report CF-102 should be marked as upvoted by this user", repo.hasUpvoted("CF-102"));
-        String ranking = repo.generateHotspotRankingText();
-        assertTrue("Hotspot ranking should reflect escalated Critical count at FCSIT",
-                ranking.contains("FCSIT & Central Library — 1 reports (1 Critical)"));
+        long deadline = System.nanoTime()
+                + java.util.concurrent.TimeUnit.SECONDS.toNanos(3);
+        while (!repo.hasUpvoted("CF-TEST-REAL") && System.nanoTime() < deadline) {
+            Thread.sleep(20);
+        }
+
+        assertTrue(repo.hasUpvoted("CF-TEST-REAL"));
+        assertFalse(repo.hasUpvoted("CF-102"));
+
+        String csv = repo.exportReportsToCsv();
+        assertTrue(csv.contains(
+                "\"CF-TEST-REAL\",\"Blocked drain at FCSIT\",\"Blocked Drain\",\"Critical\","));
+        assertFalse(csv.contains("\"CF-TEST-NEARBY\","));
     }
 
     @Test

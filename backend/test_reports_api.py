@@ -55,6 +55,15 @@ def test_duplicate_within_50m_merges_and_escalates():
     body = r.json()
     assert body["merged_into"] == "CF-M1" and body["created"] is False
     assert body["report"]["severity"] == "Critical" and body["report"]["upvotes"] == 2
+
+    # Both devices should see the same upgraded report after their next sync.
+    for device_id in (DEV_A, DEV_B):
+        response = client.get("/api/v1/reports", params={"device_id": device_id})
+        assert response.status_code == 200
+        reports = {report["id"]: report for report in response.json()["reports"]}
+        assert reports["CF-M1"]["severity"] == "Critical"
+        assert "CF-M2" not in reports
+
     # far away -> not merged
     far = client.post("/api/v1/reports", json=_report("CF-M3", lat=3.3100, dev=DEV_B))
     assert far.json()["merged_into"] is None
