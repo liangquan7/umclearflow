@@ -801,7 +801,11 @@ public class CampusRepository {
                     db.insertWithOnConflict("user_votes", null, cv, SQLiteDatabase.CONFLICT_IGNORE);
                 }
                 publishSnapshotLocked();
-                if (copy.photoUri != null && !copy.photoUri.isEmpty()) {
+                // The backend only accepts photos from the creating installation.
+                JSONObject mergedReport = resp.json.optJSONObject("report");
+                if (mergedReport != null && mergedReport.optBoolean("is_mine")
+                        && !mergedReport.optBoolean("has_photo")
+                        && copy.photoUri != null && !copy.photoUri.isEmpty()) {
                     enqueueOp("PHOTO", mergedInto, payload("path", copy.photoUri));
                 }
             } else {

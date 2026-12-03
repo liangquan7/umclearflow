@@ -140,6 +140,12 @@ def test_photo_upload_download_and_single_photo_rule():
     buf = BytesIO()
     Image.new("RGB", (2000, 1500), (120, 80, 40)).save(buf, "JPEG")
     files = {"image": ("p.jpg", buf.getvalue(), "image/jpeg")}
+    other_device = client.post(
+        "/api/v1/reports/CF-PH1/photo", files=files, data={"device_id": DEV_B},
+    )
+    assert other_device.status_code == 403
+    assert client.get("/api/v1/reports/CF-PH1/photo").status_code == 404
+
     assert client.post("/api/v1/reports/CF-PH1/photo", files=files, data={"device_id": DEV_A}).status_code == 200
     got = client.get("/api/v1/reports/CF-PH1/photo")
     assert got.status_code == 200 and Image.open(BytesIO(got.content)).size[0] <= 1280

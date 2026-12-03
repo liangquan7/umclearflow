@@ -378,6 +378,9 @@ def upload_photo(report_id: str, image: UploadFile = File(...), device_id: str =
         raise HTTPException(status_code=415, detail="Unreadable image.")
     with _db() as db:
         row = _get_or_404(db, report_id)
+        # Match the recorded installation. The device ID is not a verified account.
+        if row["device_id"] != device_id:
+            raise HTTPException(status_code=403, detail="Only the report's creating device can add a photo.")
         if row["has_photo"]:
             raise HTTPException(status_code=409, detail="This report already has a photo.")
         (PHOTO_DIR / f"{report_id}.jpg").write_bytes(jpeg)
