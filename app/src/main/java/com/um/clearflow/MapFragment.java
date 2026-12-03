@@ -90,14 +90,17 @@ public class MapFragment extends Fragment {
     private static class RouteResult {
         final List<GeoPoint> points;
         final int state;
-        final String note;      // blocked-hazard description or terminal-hazard remark
+        final String note;      // hazard affecting the direct route
+        final String endpointWarning;
         final double distanceM; // <0 = unknown
         final double durationS;
 
-        RouteResult(List<GeoPoint> points, int state, String note, double distanceM, double durationS) {
+        RouteResult(List<GeoPoint> points, int state, String note, String endpointWarning,
+                    double distanceM, double durationS) {
             this.points = points;
             this.state = state;
             this.note = note;
+            this.endpointWarning = endpointWarning;
             this.distanceM = distanceM;
             this.durationS = durationS;
         }
@@ -567,7 +570,7 @@ public class MapFragment extends Fragment {
             try {
                 result = computeRoute(start, end, service, snapshot);
             } catch (RuntimeException e) {
-                result = new RouteResult(Arrays.asList(start, end), ROUTE_STRAIGHT_ESTIMATE, "", -1, -1);
+                result = new RouteResult(Collections.emptyList(), ROUTE_STRAIGHT_ESTIMATE, "", "", -1, -1);
             }
             final RouteResult finalResult = result;
             mainHandler.post(() -> {
@@ -605,7 +608,7 @@ public class MapFragment extends Fragment {
             if (hit == null) {
                 return new RouteResult(roads.get(i).points,
                         i == 0 ? ROUTE_SAFE_ROAD : ROUTE_DETOUR_ROAD,
-                        i == 0 ? terminal : (firstHit != null ? firstHit.title + " (" + firstHit.hazardType + ")" : terminal),
+                        firstHit == null ? "" : firstHit.title + " (" + firstHit.hazardType + ")", terminal,
                         roads.get(i).distanceM, roads.get(i).durationS);
             }
             if (i == 0) firstHit = hit;
@@ -617,12 +620,12 @@ public class MapFragment extends Fragment {
                 List<RoadRoute> detour = fetchRoadRoutes(service, Arrays.asList(start, via, end), false);
                 if (!detour.isEmpty() && findHit(detour.get(0).points, avoidable) == null) {
                     return new RouteResult(detour.get(0).points, ROUTE_DETOUR_ROAD,
-                            firstHit.title + " (" + firstHit.hazardType + ")",
+                            firstHit.title + " (" + firstHit.hazardType + ")", terminal,
                             detour.get(0).distanceM, detour.get(0).durationS);
                 }
             }
             return new RouteResult(roads.get(0).points, ROUTE_BLOCKED,
-                    firstHit.title + " (" + firstHit.hazardType + ")",
+                    firstHit.title + " (" + firstHit.hazardType + ")", terminal,
                     roads.get(0).distanceM, roads.get(0).durationS);
         }
 
@@ -632,12 +635,12 @@ public class MapFragment extends Fragment {
         for (int i = 0; i < candidates.size(); i++) {
             HazardReport hit = findHit(candidates.get(i), avoidable);
             if (hit == null) {
-                return new RouteResult(candidates.get(i), ROUTE_STRAIGHT_ESTIMATE, terminal, -1, -1);
+                return new RouteResult(candidates.get(i), ROUTE_STRAIGHT_ESTIMATE, "", terminal, -1, -1);
             }
             if (i == 0) directHit = hit;
         }
         return new RouteResult(candidates.get(0), ROUTE_BLOCKED,
-                directHit != null ? directHit.title + " (" + directHit.hazardType + ")" : "", -1, -1);
+                directHit != null ? directHit.title + " (" + directHit.hazardType + ")" : "", terminal, -1, -1);
     }
 
     private List<List<GeoPoint>> geometricCandidates(GeoPoint start, GeoPoint end) {
@@ -727,6 +730,11 @@ public class MapFragment extends Fragment {
     }
 
     private void paintRoute(RouteResult r, String targetName, String mobility) {
+        if (r.points.isEmpty()) {
+            tvRouteStatus.setText("Route unavailable. Check current conditions and official UM guidance.");
+            return;
+        }
+
         Polyline line = new Polyline();
         line.setPoints(r.points);
         int color;
@@ -745,8 +753,8 @@ public class MapFragment extends Fragment {
                 : "distance unknown";
         String access = mobility.contains("Wheelchair")
                 ? " Ramps/steps/accessibility are NOT checked by this route." : "";
-        String terminal = (r.state == ROUTE_SAFE_ROAD && !r.note.isEmpty())
-                ? " ⚠️ Hazard reported at start/destination: " + r.note + "." : "";
+        String terminal = r.endpointWarning.isEmpty() ? ""
+                : " ⚠️ Hazard reported at start/destination: " + r.endpointWarning + ".";
         String verify = " Based only on reports on this device; verify conditions and official UM guidance before moving.";
 
         switch (r.state) {
@@ -756,16 +764,16 @@ public class MapFragment extends Fragment {
                 break;
             case ROUTE_DETOUR_ROAD:
                 tvRouteStatus.setText("🔵 The direct road crosses [" + r.note + "]. Detour road route shown ("
-                        + stats + ") → " + targetName + "." + access + verify);
+                        + stats + ") → " + targetName + "." + terminal + access + verify);
                 break;
             case ROUTE_STRAIGHT_ESTIMATE:
                 tvRouteStatus.setText("🟠 Road routing unavailable (offline?). Straight-line corridor estimate only → "
-                        + targetName + "; it may cross buildings or water." + access + verify);
+                        + targetName + "; it may cross buildings or water." + terminal + access + verify);
                 break;
             default:
                 tvRouteStatus.setText("🚨 Every candidate route crosses a locally recorded active hazard"
                         + (r.note.isEmpty() ? "" : " [" + r.note + "]")
-                        + ". Follow current official UM instructions; if in immediate danger use SOS.");
+                        + "." + terminal + " Follow current official UM instructions; if in immediate danger use SOS.");
                 break;
         }
     }
