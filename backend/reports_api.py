@@ -314,13 +314,18 @@ def upvote(report_id: str, body: VoteIn):
 def resolve_vote(report_id: str, body: VoteIn):
     with _db() as db:
         row = _get_or_404(db, report_id)
-        if row["status"] != "Resolved":
+        needs_staff_confirmation = row["severity"] == "Critical" and not DEMO_MODE
+        votes_complete = row["resolve_votes"] >= RESOLVE_VOTES_NEEDED
+        if row["status"] != "Resolved" and not (needs_staff_confirmation and votes_complete):
             voter = body.device_id
             if body.demo and DEMO_MODE:  # lets one phone simulate several users in a demo
                 voter = f"{body.device_id}#demo{secrets.token_hex(4)}"
             if _add_vote(db, report_id, voter, "RESOLVE"):
                 votes = row["resolve_votes"] + 1
-                if votes >= RESOLVE_VOTES_NEEDED:
+                if votes >= RESOLVE_VOTES_NEEDED and needs_staff_confirmation:
+                    status = row["status"]
+                    line = f"\n{_hhmm()} • Community clear votes complete; awaiting JPPHB confirmation"
+                elif votes >= RESOLVE_VOTES_NEEDED:
                     status = "Resolved"
                     line = f"\n{_hhmm()} • Marked Resolved by Community Verification ({votes}/{RESOLVE_VOTES_NEEDED} votes)"
                 else:

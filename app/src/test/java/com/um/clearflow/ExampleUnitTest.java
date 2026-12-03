@@ -105,6 +105,31 @@ public class ExampleUnitTest {
     }
 
     @Test
+    public void locallyCountedVotesDoNotResolveCriticalReport()
+            throws InterruptedException {
+        CampusRepository repo = CampusRepository.getInstance();
+        String id = "CF-TEST-CRITICAL";
+        repo.addReport(new HazardReport(
+                id, "Flood near a walkway", "Test report", "Test Zone",
+                "Flash Flood", "Critical", "Submitted",
+                4.5, 101.9, "Today, 15:00", 1, 0.8, "Field report"
+        ));
+        for (int i = 0; i < 3; i++) {
+            repo.voteResolveReport(id);
+        }
+
+        String expectedRow = "\"CF-TEST-CRITICAL\",\"Flood near a walkway\",\"Flash Flood\","
+                + "\"Critical\",\"Submitted\",\"Test Zone\",4.50000,101.90000,1,3,";
+        long deadline = System.nanoTime()
+                + java.util.concurrent.TimeUnit.SECONDS.toNanos(3);
+        while (!repo.exportReportsToCsv().contains(expectedRow) && System.nanoTime() < deadline) {
+            Thread.sleep(20);
+        }
+        assertTrue("The Critical report should stay active after three local votes",
+                repo.exportReportsToCsv().contains(expectedRow));
+    }
+
+    @Test
     public void testSheltersAndCollegesIncludeKk8AndDtc_FR4_1_FR4_2() {
         List<CampusRepository.ShelterInfo> shelters = CampusRepository.getInstance().getCampusShelters();
         assertTrue("Should have at least 6 destinations (shelters + KK8/KK12)", shelters.size() >= 6);

@@ -76,7 +76,10 @@ def test_one_upvote_per_device():
     assert first["upvotes"] == 2 and second["upvotes"] == 2 and second["my_upvote"] is True
 
 
-def test_three_devices_resolve_report():
+def test_three_devices_resolve_report(monkeypatch):
+    import reports_api
+
+    monkeypatch.setattr(reports_api, "DEMO_MODE", False)
     client.post("/api/v1/reports", json=_report("CF-R1", lat=3.5000, dev=DEV_A))
     for dev in (DEV_A, DEV_B):
         rep = client.post("/api/v1/reports/CF-R1/resolve-vote", json={"device_id": dev}).json()["report"]
@@ -89,11 +92,36 @@ def test_three_devices_resolve_report():
 
 
 def test_demo_votes_allow_one_device_to_close_a_report():
-    client.post("/api/v1/reports", json=_report("CF-D1", lat=3.6000, dev=DEV_A))
+    client.post("/api/v1/reports", json=_report("CF-D1", lat=3.6000, sev="Critical", dev=DEV_A))
     rep = None
     for i in range(3):
         rep = client.post("/api/v1/reports/CF-D1/resolve-vote", json={"device_id": DEV_A, "demo": i > 0}).json()["report"]
     assert rep["status"] == "Resolved"
+
+
+def test_critical_report_stays_active_until_admin_confirms(monkeypatch):
+    import reports_api
+
+    monkeypatch.setattr(reports_api, "DEMO_MODE", False)
+    created = client.post("/api/v1/reports", json=_report(
+        "CF-CRIT1", lat=3.193, lon=101.702, htype="Flash Flood", sev="Critical",
+    ))
+    assert created.status_code == 200 and created.json()["created"]
+
+    for device in (DEV_A, DEV_B, DEV_C, DEV_D):
+        response = client.post("/api/v1/reports/CF-CRIT1/resolve-vote", json={"device_id": device})
+        assert response.status_code == 200
+    report = response.json()["report"]
+    assert report["resolve_votes"] == 3
+    assert report["status"] == "Submitted"
+    assert "awaiting JPPHB confirmation" in report["timeline"]
+
+    path = "/api/v1/reports/CF-CRIT1/status"
+    assert client.post(path, json={"status": "Resolved"}).status_code == 401
+    closed = client.post(path, json={"status": "Resolved"},
+                         headers={"Authorization": f"Bearer {_admin_token()}"})
+    assert closed.status_code == 200
+    assert closed.json()["report"]["status"] == "Resolved"
 
 
 def test_status_requires_admin_token():

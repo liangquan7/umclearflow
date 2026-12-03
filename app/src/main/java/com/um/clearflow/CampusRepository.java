@@ -579,6 +579,10 @@ public class CampusRepository {
         }
     }
 
+    private static boolean needsServerResolution(HazardReport report) {
+        return "Critical".equalsIgnoreCase(report.severity) && !isDemoSeed(report);
+    }
+
     public void voteResolveReport(String id) {
         executorService.execute(() -> {
             synchronized (reportsList) {
@@ -590,16 +594,23 @@ public class CampusRepository {
                 for (HazardReport r : reportsList) {
                     if (r.id.equals(id)) {
                         if ("Resolved".equalsIgnoreCase(r.status)) break;
+
+                        boolean needsConfirmation = needsServerResolution(r);
+                        if (needsConfirmation && r.resolveVotes >= 3) break;
+
                         r.resolveVotes++;
                         resolveVotedIds.add(id);
                         String demoSuffix = alreadyVotedOnDevice ? " [Demo Multi-User Vote]" : "";
-                        if (r.resolveVotes >= 3) {
+                        if (r.resolveVotes >= 3 && !needsConfirmation) {
                             r.status = "Resolved";
                             r.timeline = r.timeline + "\n" + nowTime
                                     + " • Marked Resolved by Community Verification (3/3 votes)" + demoSuffix;
                         } else {
                             r.timeline = r.timeline + "\n" + nowTime
                                     + " • Community Clear Vote (" + r.resolveVotes + "/3)" + demoSuffix;
+                            if (needsConfirmation && r.resolveVotes == 3) {
+                                r.timeline += " • Awaiting confirmation";
+                            }
                         }
                         if (!alreadyVotedOnDevice && dbHelper != null) {
                             ContentValues cv = new ContentValues();
@@ -631,6 +642,11 @@ public class CampusRepository {
                 String nowTime = new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date());
                 for (HazardReport r : reportsList) {
                     if (r.id.equals(id)) {
+                        if (syncClient != null && needsServerResolution(r) && "Resolved".equals(newStatus)) {
+                            // Keep the map warning active until the backend accepts the admin action.
+                            enqueueOp("STATUS", id, payload("status", newStatus));
+                            break;
+                        }
                         r.status = newStatus;
                         r.timeline = r.timeline + "\n" + nowTime + " • Status updated to [" + newStatus + "] by JPPHB Admin";
                         insertOrUpdateReportDb(r);

@@ -120,6 +120,9 @@ public class ReportAdapter extends ListAdapter<HazardReport, ReportAdapter.CardH
         if (resolved) {
             h.resolve.setText("✅ Resolved");
             h.resolve.setEnabled(false);
+        } else if ("Critical".equalsIgnoreCase(r.severity) && r.resolveVotes >= 3) {
+            h.resolve.setText("Awaiting confirmation");
+            h.resolve.setEnabled(false);
         } else if (votedResolve && BuildConfig.DEBUG) {
             h.resolve.setText("🌤️ +Demo Vote (" + r.resolveVotes + "/3)");
             h.resolve.setEnabled(true);
