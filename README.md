@@ -1,95 +1,85 @@
-# UM-ClearFlow — Campus Hazard Reporting & Flood-Safety Mobile App
+# UM-ClearFlow
 
-**Course:** WIA2007 Mobile Application Development (Semester 1, 2026/2027), Faculty of Computer Science & Information Technology (FCSIT), Universiti Malaya  
-**Theme:** Mobile Application & SDGs — **SDG 13 (Climate Action), Target 13.1** (*Strengthen resilience and adaptive capacity to climate-related hazards and natural disasters*)
+UM-ClearFlow is an Android app for reporting and tracking campus hazards at Universiti Malaya (UM). It covers flash flooding, blocked drains, fallen trees, and slope hazards at locations including Pantai Gate, FCSIT and the Central Library, KK8, and KK12.
 
----
+The project was developed for **WIA2007 Mobile Application Development**, Semester 1, 2026/2027. It addresses **SDG 13, Target 13.1** by helping campus users report hazards, check conditions, and plan a route around recorded hazards.
 
-## Overview
+## Functional requirements
 
-**UM-ClearFlow** is a local-first Android mobile application and FastAPI AI backend designed specifically for the **Universiti Malaya (UM)** campus community (students, lecturers, residential college staff, and facilities/security personnel). It addresses flash flooding, clogged storm drains, fallen trees, and monsoon slope risks across campus corridors such as **Lingkungan Budi (Pantai Gate)**, **FCSIT–Central Library**, **KK12**, **KK8**, **DTC**, and **Perdanasiswa Complex (KPS)**.
+| Module | Requirements |
+| --- | --- |
+| **1. Profile and administration** | **FR 1.1** Check the `@siswa.um.edu.my` email format and domain locally and save the selected residential college.<br>**FR 1.2** Save an emergency contact and mobility preference.<br>**FR 1.3** Provide PIN-based administrator access for ticket updates and a device-local announcement. |
+| **2. Hazard reporting and tracking** | **FR 2.1** Create a report using GPS or a campus landmark and optionally attach a photo. The server merges unresolved reports of the same type within 50 m.<br>**FR 2.2** Allow an upvote and a clear vote per installation. Three clear votes resolve ordinary hazards. Outside demo mode, a Critical hazard stays active until a server-authorized administrator confirms closure.<br>**FR 2.3** Show the report timeline and provide a My Reports filter. |
+| **3. Photo triage, weather, and safety chat** | **FR 3.1** Suggest a hazard type and severity from a photo with Claude Vision when configured. Provide rule-based fallbacks and let users review category disagreements.<br>**FR 3.2** Use Open-Meteo rainfall forecasts and preset campus zone weights to estimate relative risk.<br>**FR 3.3** Give safety guidance in English, Bahasa Melayu, and Chinese through the backend. When the backend is unreachable, the app can give basic on-device guidance. |
+| **4. Campus map, routing, and SOS** | **FR 4.1** Display hazard markers, severity areas, and preset shelter or assembly points on OpenStreetMap.<br>**FR 4.2** Suggest road routes that avoid recorded hazards. Retain warnings at the start or destination on direct, detour, and offline estimate results.<br>**FR 4.3** Find the user's location with GPS, open the dialer for emergency contacts, and share SOS coordinates when available. |
+| **5. Statistics, export, and alerts** | **FR 5.1** Rank campus hotspots from reports held in the local database.<br>**FR 5.2** Let administrators export a CSV with spreadsheet formula escaping.<br>**FR 5.3** Show weather guidance and schedule background checks for rain, wind, and heat with WorkManager. The requested interval is 15 minutes. Android may delay checks. |
 
-### Key Capabilities (5 Modules, FR 1.1 – FR 5.3)
+## Data flow and non-functional requirements
 
-| Module | Functional Requirements | Implementation Highlights |
-| :--- | :--- | :--- |
-| **Module 1: Identity, Safety Profile & Role Governance** | **FR 1.1** `@siswa.um.edu.my` domain validation & college binding<br>**FR 1.2** Personal emergency contact & mobility preference<br>**FR 1.3** JPPHB Admin PIN authentication & campus broadcast | `ProfileFragment`, `CampusRepository` (salted SHA-256 PIN check + 5-attempt lockout, server Bearer token) |
-| **Module 2: Crowdsourced Hazard Reporting & Lifecycle** | **FR 2.1** GPS/landmark + full-res photo reporting & 50 m auto-merge<br>**FR 2.2** 1-vote/device Upvote & 3-vote "Verify Clear" for ordinary hazards and demo mode<br>**FR 2.3** Transparent status timeline & "My Reports" filter | `ReportFragment`, `ReportAdapter`, `reports_api.py` (Haversine 50 m merge, SQLite v4 outbox sync) |
-| **Module 3: AI Vision Triage, Risk Fusion & Safety Advisor** | **FR 3.1** Multimodal photo triage (Claude Haiku 5.5 + on-device HSV fallback) with Human-in-the-Loop confirmation dialog<br>**FR 3.2** Live Open-Meteo 6-hour rain forecast × topographic zone risk matrix<br>**FR 3.3** Multilingual (EN/BM/ZH) safety chat advisor with deterministic fallback | `backend/main.py`, `WeatherAiFragment`, `WeatherAiViewModel`, `WeatherService` |
-| **Module 4: Interactive Campus Map, Safe Routing & SOS** | **FR 4.1** OSM hazard halos (Critical/Medium) & 6 UM evacuation shelters<br>**FR 4.2** Road-following hazard-avoidance routing (`routing.openstreetmap.de` foot/bike/car + offline corridor fallback)<br>**FR 4.3** Live GPS fix & One-Tap SOS (999, UM Security `03-7967 7070`, UMMC `03-7949 4422`, UM Clinic `03-7967 6444`) | `MapFragment`, `MainActivity`, `EmergencyContacts` |
-| **Module 5: Resilience Analytics, Export & Proactive Alerts** | **FR 5.1** Dynamic SQLite hotspot ranking<br>**FR 5.2** Admin CSV export with formula-injection escaping<br>**FR 5.3** Multi-hazard tips & 15-minute WorkManager background weather alerts | `AlertEngine`, `WeatherAlertWorker`, `WeatherAlertScheduler`, `WeatherAlertDispatcher` |
+The Android app uses Java, MVVM, SQLite, osmdroid, and WorkManager. The FastAPI backend stores shared reports, votes, and merged submission IDs in SQLite. It stores uploaded photos separately.
 
-### Non-Functional Requirements (NFRs)
-- **NFR-1 (Offline-First Reliability & Response Time):** All report/vote mutations persist immediately to local SQLite (`ClearFlowDbHelper` v4) and queue in an `outbox` table synced every 30 s; cloud vision triage runs at **p50 = 1.4 s, p95 = 1.9 s** (`< 3 s`) and degrades gracefully within a 3 s connect timeout.
-- **NFR-2 (Privacy & Security — PDPA-Aligned):** `ANTHROPIC_API_KEY` stays strictly server-side (`backend/.env`); uploaded photos are re-encoded to ≤1280 px JPEG via Pillow stripping EXIF/GPS metadata; reporter emails are masked (`a***@siswa.um.edu.my`) for other devices; admin PIN uses salted SHA-256 / `hmac.compare_digest` with 5-attempt lockout; CSV exports escape spreadsheet formulas.
+- **Offline reliability and response time.** The app saves reports locally and queues them for upload. It attempts to sync while the app is active, including a 30-second polling interval. When the backend merges a submission, it records the original submission ID and returns the same target on a retry, even if that target has since been resolved. The [cloud photo benchmark](backend/evaluation/eval_results/triage_report.md) measured 1.9 s at the 95th percentile on 24 test photos without category hints. The Android client has a 3 s connection timeout and a separate 15 s read timeout.
+- **Privacy and access control.** The Claude API credential stays on the server. The backend re-encodes stored report photos to JPEG at up to 1,280 pixels on the longest edge and strips embedded metadata. It masks reporter emails for other installations and accepts an attachment only when the supplied device ID matches the report's creating installation. Device IDs are installation identifiers. Report and photo reads are available without login to clients that can reach the backend.
 
----
+The map, preset shelters, weather thresholds, route estimates, and AI replies provide demonstration guidance. Always use current conditions and official UM guidance for emergency decisions. The app keeps sample reports local. Use demo data when recording or testing on a shared network.
 
-## Project Structure
+## Run locally
 
-```text
-UMClearFlow/
-├── app/                                  # Android client (Java, MVVM, osmdroid, SQLite v4, WorkManager)
-│   ├── src/main/java/com/um/clearflow/   # Activities, 4 Fragments, ViewModels, Repository, Sync & Alert Engine
-│   └── src/test/java/com/um/clearflow/   # JVM unit tests (24 tests incl. NFR, SyncClient, AlertEngine, Weather)
-├── backend/                              # FastAPI server (Python 3.11+)
-│   ├── main.py                           # /api/v1/health, /api/v1/chat, /api/v1/triage (Claude + fallbacks)
-│   ├── reports_api.py                    # /api/v1/reports CRUD, 50m merge, votes, photo EXIF strip, admin auth
-│   ├── test_reports_api.py               # 10 API integration tests
-│   └── evaluation/                       # Vision triage & multilingual chat benchmark suite + results
-└── README.md
-```
+### Backend
 
----
+Use Python 3.11 or newer. The following example uses Windows PowerShell from the repository root and keeps the virtual environment outside the repository.
 
-## Quick Start
-
-### 1. Run the FastAPI Backend
-```bash
+```powershell
 cd backend
-pip install -r requirements.txt
-cp .env.example .env
-# Optional: set ANTHROPIC_API_KEY in backend/.env to enable Claude Haiku 5.5
-# Optional: set CLEARFLOW_DEMO=1 for demo admin PIN (UM2026) and multi-user vote simulation
-uvicorn main:app --host 0.0.0.0 --port 8000
-```
-Health check: `GET http://localhost:8000/api/v1/health`
-
-### 2. Build & Run the Android App
-1. Open the root folder in **Android Studio** (JDK 11+, Android SDK API 36/37).
-2. The emulator connects to the local FastAPI server via `http://10.0.2.2:8000/` by default. To point to a LAN server for a physical phone, add `API_BASE_URL=http://<YOUR_LAN_IP>:8000/` in `local.properties`.
-3. Build & install:
-   ```bash
-   ./gradlew assembleDebug
-   ```
-
-### 3. Run Automated Tests
-```bash
-# Android JVM unit tests (AlertEngine, WeatherService, SyncClient, NFRs)
-./gradlew testDebugUnitTest
-
-# Backend API & AI regression tests (21 tests)
-cd backend
-python -m pytest -q
-python -m pytest -q evaluation
+$clearflowVenv = Join-Path $env:TEMP "umclearflow-venv"
+python -m venv $clearflowVenv
+& "$clearflowVenv\Scripts\python.exe" -m pip install -r requirements.txt
+& "$clearflowVenv\Scripts\python.exe" -m uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
----
+Check the backend at [http://127.0.0.1:8000/api/v1/health](http://127.0.0.1:8000/api/v1/health). To use Claude, copy [`backend/.env.example`](backend/.env.example) to `backend/.env` and set `ANTHROPIC_API_KEY`. For a local demo, set `CLEARFLOW_DEMO=1` before starting the server. Demo mode allows simulated clear votes and enables the demo reset endpoint.
 
-## Team Roles & Contributions (WIA2007 Group of 6)
+### Android app
 
-| Member | GitHub Handle | Primary Role | Owned Modules / Deliverables |
-| :--- | :--- | :--- | :--- |
-| Member 1 (Leader) | `@liangquan7` | Project Manager & Lead Architect | Core MVVM architecture, SQLite v4 Outbox Sync, FastAPI + Claude AI integration |
-| Member 2 | `@<teammate-2>` | Map & Routing Developer | Module 4 (`MapFragment`, OSM road-avoiding routing, shelters, GPS & SOS) |
-| Member 3 | `@<teammate-3>` | Reporting & UI/UX Developer | Module 2 (`ReportFragment`, `ReportAdapter`, FileProvider camera, UI/accessibility) |
-| Member 4 | `@<teammate-4>` | Weather & Background Alerts Developer | Module 3 & 5 (`WeatherAiFragment`, Open-Meteo risk fusion, WorkManager alerts) |
-| Member 5 | `@<teammate-5>` | Backend & Security Developer | `reports_api.py`, PDPA masking, EXIF stripping, Admin PIN auth, CSV export |
-| Member 6 | `@<teammate-6>` | QA, AI Evaluation & Stakeholder Lead | Unit/pytest suites, 49-photo triage & chat benchmarks, UM user study & UAT |
+1. Open the repository root in Android Studio **Rabbit 2** or another version that supports **Android Gradle Plugin 9.4.1**.
+2. Install **Android SDK Platform 37** and use **JDK 21** for the Gradle daemon. The wrapper selects **Gradle 9.6.0**. The app targets API 36 and supports API 26 and newer. An Android 16 (API 36) emulator works for local testing.
+3. Select the `app` configuration and click **Run** with an emulator selected. The default backend URL is `http://10.0.2.2:8000/`. For a physical device, configure a reachable HTTPS endpoint as `API_BASE_URL` in the root `local.properties`. See the [network security configuration](app/src/main/res/xml/network_security_config.xml) for the limited HTTP development exceptions.
 
----
+## Testing and validation
 
-## Documentation & Academic Integrity
-- **Critical report closure:** Outside `CLEARFLOW_DEMO=1`, three community clear votes leave Critical reports active until JPPHB staff resolve them with server admin access. Only a client that receives the updated status from the server shows a shared Critical report as resolved. Device IDs still identify installations rather than verified UM users.
-- **AI Usage Log (UM Level 2 Policy):** See [`backend/evaluation/AI_USAGE_LOG.md`](backend/evaluation/AI_USAGE_LOG.md) and Final Report Appendix 2(b).
-- **Disclaimer:** Shelter statuses, hazard risk scores, and alert thresholds are illustrative demonstration data and do not replace official Universiti Malaya (JPPHB / Security Office) or MetMalaysia warnings.
+Run the Android tasks from the repository root:
+
+```powershell
+.\gradlew.bat :app:assembleDebug
+.\gradlew.bat :app:testDebugUnitTest
+```
+
+Run the backend API tests from `backend`. Run the evaluation-tool tests separately.
+
+```powershell
+$clearflowVenv = Join-Path $env:TEMP "umclearflow-venv"
+& "$clearflowVenv\Scripts\python.exe" -m pip install pytest httpx
+& "$clearflowVenv\Scripts\python.exe" -m pytest -q test_reports_api.py
+& "$clearflowVenv\Scripts\python.exe" -m pytest -q evaluation
+```
+
+- **Android**: 25 JVM unit tests passed. They cover weather rules, sync serialization, and repository behavior, including excluding local sample records from real report merging.
+- **Backend API**: 12 tests passed. They cover merging and retries, shared severity updates, Critical report resolution, photo upload access, and other API behavior.
+- **Two-emulator check**: A report submitted on one emulator appeared on the other. After a second report at the same landmark was merged, both emulators showed the original report upgraded to Critical.
+- **Route warning change**: The Android unit tests passed. The on-screen warning across route types remains to be checked on a device.
+
+## AI evaluation
+
+On the 24-photo test set without category hints, Claude classified the hazard type correctly in **79%** of cases and missed **3 of 17** examples labelled Critical. The chat evaluation used **15 scenarios**. The backend rules passed all checks in **15 of 15 scenarios**, while Claude passed all checks in **10 of 45 runs**. These results describe the recorded evaluation, including its sample sizes and checks. [Photo triage results](backend/evaluation/eval_results/triage_report.md) · [Chat results](backend/evaluation/eval_results/chat_report.md)
+
+See the [evaluation instructions](backend/evaluation/README.md) for running the benchmarks and the [AI Usage Log](backend/evaluation/AI_USAGE_LOG.md) for recorded development assistance.
+
+## Project structure
+
+| Path | Contents |
+| --- | --- |
+| [`app/src/main`](app/src/main) | Android screens, repository, map, sync, and weather alerts |
+| [`app/src/test`](app/src/test) | Android JVM unit tests |
+| [`backend/main.py`](backend/main.py) | FastAPI health, chat, and photo triage endpoints |
+| [`backend/reports_api.py`](backend/reports_api.py) | Shared reports, deduplication, votes, status, and photos |
+| [`backend/evaluation`](backend/evaluation) | Photo and chat evaluation scripts and results |
