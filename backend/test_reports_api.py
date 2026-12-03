@@ -69,6 +69,41 @@ def test_duplicate_within_50m_merges_and_escalates():
     assert far.json()["merged_into"] is None
 
 
+def test_retry_of_merged_report_preserves_target_even_after_resolution():
+    first = _report("CF-RETRY-BASE", lat=4.1000, lon=101.702, dev=DEV_A)
+    duplicate = _report("CF-RETRY-SECOND", lat=4.10005, lon=101.702, sev="Critical", dev=DEV_B)
+    created = client.post("/api/v1/reports", json=first)
+    assert created.status_code == 200 and created.json()["created"]
+
+    merged = client.post("/api/v1/reports", json=duplicate)
+    assert merged.status_code == 200
+    original = merged.json()
+    assert original["merged_into"] == first["id"]
+    assert original["report"]["upvotes"] == 2
+    assert original["report"]["severity"] == "Critical"
+
+    retry = client.post("/api/v1/reports", json=duplicate)
+    assert retry.status_code == 200
+    assert retry.json() == original
+
+    closed = client.post(
+        f'/api/v1/reports/{first["id"]}/status', json={"status": "Resolved"},
+        headers={"Authorization": f"Bearer {_admin_token()}"},
+    )
+    assert closed.status_code == 200
+    retry_after_close = client.post("/api/v1/reports", json=duplicate)
+    assert retry_after_close.status_code == 200
+    body = retry_after_close.json()
+    assert body["created"] is False
+    assert body["merged_into"] == first["id"]
+    assert body["report"]["status"] == "Resolved"
+    assert body["report"]["timeline"] == closed.json()["report"]["timeline"]
+
+    listed = client.get("/api/v1/reports").json()["reports"]
+    ids = {report["id"] for report in listed}
+    assert first["id"] in ids and duplicate["id"] not in ids
+
+
 def test_one_upvote_per_device():
     client.post("/api/v1/reports", json=_report("CF-U1", lat=3.4000, dev=DEV_A))
     first = client.post("/api/v1/reports/CF-U1/upvote", json={"device_id": DEV_B}).json()["report"]

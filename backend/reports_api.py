@@ -72,6 +72,11 @@ def _init_db() -> None:
             "report_id TEXT, device_id TEXT, vote_type TEXT,"
             "PRIMARY KEY (report_id, device_id, vote_type))"
         )
+        c.execute(
+            "CREATE TABLE IF NOT EXISTS merged_report_requests ("
+            "request_id TEXT PRIMARY KEY, report_id TEXT NOT NULL REFERENCES reports(id),"
+            "device_id TEXT NOT NULL)"
+        )
         c.execute("CREATE INDEX IF NOT EXISTS idx_reports_created ON reports(created_at DESC)")
 
 
@@ -256,9 +261,21 @@ def create_report(r: ReportIn):
         raise HTTPException(status_code=422, detail="Unknown severity.")
 
     with _db() as db:
+        # Reserve the write transaction before looking up the request or its merge target.
+        db.execute("BEGIN IMMEDIATE")
         existing = db.execute("SELECT * FROM reports WHERE id=?", (r.id,)).fetchone()
         if existing is not None:  # idempotent retry from the app's outbox
             return {"report": _single(db, existing, r.device_id), "merged_into": None, "created": False}
+
+        previous_merge = db.execute(
+            "SELECT report_id, device_id FROM merged_report_requests WHERE request_id=?", (r.id,)
+        ).fetchone()
+        if previous_merge is not None:
+            if previous_merge["device_id"] != r.device_id:
+                raise HTTPException(status_code=409, detail="Report ID is already in use.")
+            target = _get_or_404(db, previous_merge["report_id"])
+            return {"report": _single(db, target, r.device_id),
+                    "merged_into": target["id"], "created": False}
 
         recent = db.execute(
             "SELECT COUNT(*) FROM reports WHERE device_id=? AND created_at>?",
@@ -281,6 +298,10 @@ def create_report(r: ReportIn):
                     "UPDATE reports SET upvotes=upvotes+?, severity=?, timeline=?, updated_at=? WHERE id=?",
                     (1 if counted else 0, "Critical" if escalated else c["severity"],
                      (c["timeline"] or "") + line, _now_ms(), c["id"]),
+                )
+                db.execute(
+                    "INSERT INTO merged_report_requests (request_id, report_id, device_id) VALUES (?,?,?)",
+                    (r.id, c["id"], r.device_id),
                 )
                 merged = db.execute("SELECT * FROM reports WHERE id=?", (c["id"],)).fetchone()
                 return {"report": _single(db, merged, r.device_id), "merged_into": c["id"], "created": False}
@@ -430,6 +451,7 @@ def admin_reset(authorization: Optional[str] = Header(None)):
         raise HTTPException(status_code=403, detail="Reset is only available in demo mode.")
     _require_admin(authorization)
     with _db() as db:
+        db.execute("DELETE FROM merged_report_requests")
         db.execute("DELETE FROM reports")
         db.execute("DELETE FROM votes")
     shutil.rmtree(PHOTO_DIR, ignore_errors=True)
