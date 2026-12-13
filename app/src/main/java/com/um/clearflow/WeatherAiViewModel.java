@@ -114,49 +114,17 @@ public class WeatherAiViewModel extends ViewModel {
     // FR 3.2: rainfall forecast × zone topographic weight × active hazards × historical report density
     private void computeZoneRiskFusion(double currentRain, double next3hRain, int maxProb) {
         List<HazardReport> reports = repository.getReportsLiveData().getValue();
-        int[] active = new int[3];   // 0 = Pantai/Budi, 1 = FCSIT/Library, 2 = KK12
-        int[] history = new int[3];  // all reports ever recorded in the zone, incl. resolved
-
-        if (reports != null) {
-            for (HazardReport r : reports) {
-                String loc = r.locationName != null ? r.locationName : "";
-                int zone;
-                if (loc.contains("Pantai") || loc.contains("Budi")) zone = 0;
-                else if (loc.contains("FCSIT") || loc.contains("Library")) zone = 1;
-                else if (loc.contains("KK12")) zone = 2;
-                else continue;
-                history[zone]++;
-                if (!"Resolved".equalsIgnoreCase(r.status)) {
-                    active[zone] += "Critical".equalsIgnoreCase(r.severity) ? 2 : 1;
-                }
-            }
-        }
-
-        double baseRainFactor = currentRain * 2.2 + next3hRain * 1.4 + (maxProb * 0.12);
-        double[] topo = {1.45, 1.15, 1.05};
-        int[] penalty = {15, 14, 12};
-        int[] score = new int[3];
-        for (int z = 0; z < 3; z++) {
-            double historyFactor = 1.0 + Math.min(0.40, history[z] * 0.04); // +4% per past report, max +40%
-            score[z] = (int) Math.min(100, Math.round(baseRainFactor * topo[z] * historyFactor + active[z] * penalty[z]));
-        }
-
-        String matrixText = String.format(Locale.US,
-                "Illustrative rule-based risk estimate (unvalidated formula: weather forecast × zone weight × history + active reports):\n" +
-                        "1. Lingkungan Budi / Pantai Gate (Weight 1.45x, %d past reports): %d/100 [%s]\n" +
-                        "2. FCSIT & Central Library Culvert (Weight 1.15x, %d past reports): %d/100 [%s]\n" +
-                        "3. KK12 Residential Corridor (Weight 1.05x, %d past reports): %d/100 [%s]",
-                history[0], score[0], levelFromScore(score[0]),
-                history[1], score[1], levelFromScore(score[1]),
-                history[2], score[2], levelFromScore(score[2]));
-
-        riskMatrixLiveData.postValue(matrixText);
+        riskMatrixLiveData.postValue(WeatherZoneRisk.formatMatrix(currentRain, next3hRain, maxProb, reports));
     }
 
-    private String levelFromScore(int score) {
-        if (score >= 70) return "CRITICAL RISK 🔴";
-        if (score >= 40) return "MODERATE RISK 🟠";
-        return "LOW RISK 🟢";
+    private static String withEmergencyFooter(String reply) {
+        String backendEmergency = "• National Emergency: " + EmergencyContacts.NATIONAL_EMERGENCY;
+        String backendSecurity = "• UM Security Office hotline (24h): " + EmergencyContacts.UM_SECURITY_DISPLAY;
+        if (reply.contains(backendEmergency) && reply.contains(backendSecurity)) {
+            return reply;
+        }
+        return reply + "\n⚠️ [Emergency Priority: Dial " + EmergencyContacts.NATIONAL_EMERGENCY
+                + " or UM Security Office " + EmergencyContacts.UM_SECURITY_DISPLAY + " if trapped]";
     }
 
     // FR 3.3: 真实用户提问输入 -> 优先请求后端 FastAPI LLM (/api/v1/chat)，离线/无后端时自动使用本地 RAG 状态引擎
@@ -230,9 +198,7 @@ public class WeatherAiViewModel extends ViewModel {
                 br.close();
                 JSONObject json = new JSONObject(resp.toString());
                 if (json.has("reply")) {
-                    return json.getString("reply")
-                            + "\n⚠️ [Emergency Priority: Dial " + EmergencyContacts.NATIONAL_EMERGENCY
-                            + " or UM Security Office " + EmergencyContacts.UM_SECURITY_DISPLAY + " if trapped]";
+                    return withEmergencyFooter(json.getString("reply"));
                 }
             }
         } catch (Exception ignored) {
