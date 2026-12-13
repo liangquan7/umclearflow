@@ -498,6 +498,7 @@ public class ReportFragment extends Fragment {
         String title = etTitle.getText().toString().trim();
         String descInput = etDesc.getText().toString().trim();
         if (title.isEmpty()) {
+            etTitle.setError(getString(R.string.error_report_title_required));
             Toast.makeText(getContext(), "Please enter a short hazard title.", Toast.LENGTH_SHORT).show();
             return;
         }

@@ -217,3 +217,44 @@ def test_photo_upload_download_and_single_photo_rule():
     assert client.get("/api/v1/reports/CF-NOPE/photo").status_code == 404
     bad = {"image": ("x.txt", b"hello", "text/plain")}
     assert client.post("/api/v1/reports/CF-PH1/photo", files=bad, data={"device_id": DEV_A}).status_code == 415
+
+
+def test_concurrent_creates_and_syncs_lose_no_writes():
+    """NFR-Reliability: 60 phones submitting and 40 syncing at once -> no errors, no lost or merged reports."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    writers, readers = 60, 40
+    ids = [f"CF-CONC{i}" for i in range(writers)]
+
+    def create(i):
+        # ~150 m apart and one device each, so neither the 50 m merge nor the rate limit applies.
+        body = _report(ids[i], lat=5.0 + i * 0.00135, lon=102.0, dev=f"device-conc{i:04d}")
+        return client.post("/api/v1/reports", json=body)
+
+    def sync(i):
+        return client.get("/api/v1/reports", params={"device_id": f"device-sync{i:04d}", "limit": 500})
+
+    with ThreadPoolExecutor(max_workers=writers + readers) as pool:
+        futures = [pool.submit(create, i) for i in range(writers)] + [pool.submit(sync, i) for i in range(readers)]
+        responses = [f.result() for f in futures]
+
+    assert all(r.status_code == 200 for r in responses), {r.status_code for r in responses}
+    created = responses[:writers]
+    assert all(r.json()["created"] is True and r.json()["merged_into"] is None for r in created)
+    assert sorted(r.json()["report"]["id"] for r in created) == sorted(ids)
+
+    listed = client.get("/api/v1/reports", params={"limit": 500}).json()["reports"]
+    listed_ids = [r["id"] for r in listed]
+    assert all(listed_ids.count(i) == 1 for i in ids)
+
+
+def test_list_reports_payload_shape():
+    """The sync endpoint returns plain JSON the Android SyncClient can parse."""
+    client.post("/api/v1/reports", json=_report("CF-SHAPE", lat=5.9, lon=103.0))
+    r = client.get("/api/v1/reports", params={"device_id": DEV_A})
+    assert r.status_code == 200 and r.headers["content-type"].startswith("application/json")
+    body = r.json()
+    assert isinstance(body["server_time"], int)
+    mine = next(x for x in body["reports"] if x["id"] == "CF-SHAPE")
+    assert mine["is_mine"] is True and mine["my_upvote"] is True and mine["has_photo"] is False
+    assert mine["reporter_email"] == "ali@siswa.um.edu.my"

@@ -1,10 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Only allow plain HTTP to the local FastAPI dev backend; everything else must use HTTPS. -->
+<!--
+  Only allow plain HTTP to the local FastAPI dev backend; everything else must use HTTPS.
+
+  Do not add personal LAN IPs here: they leak a developer's network layout and silently
+  open cleartext traffic to whatever host later owns that address.
+    * Emulator:        the default API_BASE_URL (http://10.0.2.2:8000/) reaches the host machine.
+    * Physical device: run `adb reverse tcp:8000 tcp:8000` and set
+                       API_BASE_URL=http://localhost:8000/ in local.properties,
+                       or point API_BASE_URL at an HTTPS endpoint.
+-->
 <network-security-config>
     <base-config cleartextTrafficPermitted="false" />
     <domain-config cleartextTrafficPermitted="true">
         <domain includeSubdomains="false">10.0.2.2</domain>
         <domain includeSubdomains="false">localhost</domain>
-        <domain includeSubdomains="false">192.168.0.175</domain>
     </domain-config>
 </network-security-config>

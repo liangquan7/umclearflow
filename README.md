@@ -43,7 +43,7 @@ Check the backend at [http://127.0.0.1:8000/api/v1/health](http://127.0.0.1:8000
 
 1. Open the repository root in Android Studio **Rabbit 2** or another version that supports **Android Gradle Plugin 9.4.1**.
 2. Install **Android SDK Platform 37** and use **JDK 21** for the Gradle daemon. The wrapper selects **Gradle 9.6.0**. The app targets API 36 and supports API 26 and newer. An Android 16 (API 36) emulator works for local testing.
-3. Select the `app` configuration and click **Run** with an emulator selected. The default backend URL is `http://10.0.2.2:8000/`. For a physical device, configure a reachable HTTPS endpoint as `API_BASE_URL` in the root `local.properties`. See the [network security configuration](app/src/main/res/xml/network_security_config.xml) for the limited HTTP development exceptions.
+3. Select the `app` configuration and click **Run** with an emulator selected. The default backend URL is `http://10.0.2.2:8000/`. For a physical device, either run `adb reverse tcp:8000 tcp:8000` and set `API_BASE_URL=http://localhost:8000/` in the root `local.properties`, or configure a reachable HTTPS endpoint as `API_BASE_URL` there. See the [network security configuration](app/src/main/res/xml/network_security_config.xml) for the limited HTTP development exceptions.
 
 ## Testing and validation
 
