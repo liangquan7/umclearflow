@@ -13,7 +13,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Crowdsourced Hazard Reporting"
+            android:text="@string/report_screen_title"
             android:textColor="#0F172A"
             android:textSize="18sp"
             android:textStyle="bold" />
@@ -22,7 +22,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="10dp"
-            android:text="FR 2.1 GPS &amp; Camera • FR 2.2 Community Verify • FR 3.1 Vision Triage"
+            android:text="@string/report_screen_subtitle"
             android:textColor="#64748B"
             android:textSize="12sp" />
 
@@ -38,7 +38,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="1. Campus Location &amp; Live GPS"
+                android:text="@string/report_section_location"
                 android:textColor="#1E293B"
                 android:textSize="13sp"
                 android:textStyle="bold" />
@@ -46,8 +46,9 @@
             <Spinner
                 android:id="@+id/spinner_location"
                 android:layout_width="match_parent"
-                android:layout_height="44dp"
-                android:layout_marginTop="4dp" />
+                android:layout_height="48dp"
+                android:layout_marginTop="4dp"
+                android:contentDescription="@string/cd_report_location_spinner" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -60,8 +61,9 @@
                     android:id="@+id/btn_acquire_gps"
                     style="?attr/materialButtonOutlinedStyle"
                     android:layout_width="wrap_content"
-                    android:layout_height="38dp"
-                    android:text="📍 Get Real GPS"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:text="@string/btn_get_real_gps"
                     android:textSize="11sp" />
 
                 <TextView
@@ -70,7 +72,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
                     android:layout_weight="1"
-                    android:text="Using landmark coordinates"
+                    android:text="@string/gps_status_landmark_default"
                     android:textColor="#475569"
                     android:textSize="11sp" />
             </LinearLayout>
@@ -79,7 +81,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="2. Hazard Category"
+                android:text="@string/report_section_category"
                 android:textColor="#1E293B"
                 android:textSize="13sp"
                 android:textStyle="bold" />
@@ -87,16 +89,18 @@
             <Spinner
                 android:id="@+id/spinner_hazard_type"
                 android:layout_width="match_parent"
-                android:layout_height="44dp"
-                android:layout_marginTop="4dp" />
+                android:layout_height="48dp"
+                android:layout_marginTop="4dp"
+                android:contentDescription="@string/cd_report_hazard_spinner" />
 
             <EditText
                 android:id="@+id/et_report_title"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:hint="Short Hazard Title (e.g., ankle-deep flood near bus stop)"
+                android:hint="@string/hint_report_title"
                 android:inputType="textCapSentences"
+                android:minHeight="48dp"
                 android:textColor="#0F172A"
                 android:textSize="14sp" />
 
@@ -105,8 +109,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:hint="Details (water depth, blocked lane, landmarks...)"
+                android:hint="@string/hint_report_desc"
                 android:inputType="textMultiLine"
+                android:minHeight="48dp"
                 android:minLines="2"
                 android:textColor="#0F172A"
                 android:textSize="13sp" />
@@ -123,19 +128,21 @@
                     android:id="@+id/btn_capture_photo"
                     style="?attr/materialButtonOutlinedStyle"
                     android:layout_width="0dp"
-                    android:layout_height="42dp"
+                    android:layout_height="wrap_content"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
-                    android:text="📷 Capture Photo"
+                    android:minHeight="48dp"
+                    android:text="@string/btn_capture_photo"
                     android:textSize="12sp" />
 
                 <Button
                     android:id="@+id/btn_ai_triage"
                     android:layout_width="0dp"
-                    android:layout_height="42dp"
+                    android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:backgroundTint="#2563EB"
-                    android:text="🔍 Run Vision Scan"
+                    android:minHeight="48dp"
+                    android:text="@string/btn_run_vision_scan"
                     android:textColor="#FFFFFF"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -146,6 +153,7 @@
                 android:layout_height="150dp"
                 android:layout_marginTop="8dp"
                 android:background="#E2E8F0"
+                android:contentDescription="@string/cd_report_photo_preview"
                 android:scaleType="centerCrop"
                 android:visibility="gone" />
 
@@ -156,7 +164,7 @@
                 android:layout_marginTop="8dp"
                 android:background="#EFF6FF"
                 android:padding="10dp"
-                android:text="Capture a photo and tap 'Run Vision Scan' to evaluate severity."
+                android:text="@string/triage_result_initial"
                 android:textColor="#1E3A8A"
                 android:textSize="12sp" />
 
@@ -164,17 +172,18 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:text="🔒 PDPA Notice: Location &amp; photo are used solely for UM campus flood safety. Avoid capturing faces or license plates."
+                android:text="@string/report_pdpa_notice"
                 android:textColor="#64748B"
                 android:textSize="11sp" />
 
             <Button
                 android:id="@+id/btn_submit_report"
                 android:layout_width="match_parent"
-                android:layout_height="46dp"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
                 android:backgroundTint="#16A34A"
-                android:text="Submit Hazard Report (Saved to SQLite)"
+                android:minHeight="48dp"
+                android:text="@string/btn_submit_report_sqlite"
                 android:textColor="#FFFFFF"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -192,7 +201,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Shared Campus Reports"
+                android:text="@string/report_shared_list_title"
                 android:textColor="#0F172A"
                 android:textSize="16sp"
                 android:textStyle="bold" />
@@ -201,17 +210,19 @@
                 android:id="@+id/btn_tab_all_reports"
                 style="?attr/materialButtonOutlinedStyle"
                 android:layout_width="wrap_content"
-                android:layout_height="36dp"
+                android:layout_height="wrap_content"
                 android:layout_marginEnd="6dp"
-                android:text="All Campus"
+                android:minHeight="48dp"
+                android:text="@string/btn_tab_all_campus"
                 android:textSize="11sp" />
 
             <Button
                 android:id="@+id/btn_tab_my_reports"
                 style="?attr/materialButtonOutlinedStyle"
                 android:layout_width="wrap_content"
-                android:layout_height="36dp"
-                android:text="My Reports"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/btn_tab_my_reports"
                 android:textSize="11sp" />
         </LinearLayout>
 

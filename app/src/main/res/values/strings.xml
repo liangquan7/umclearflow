@@ -86,4 +86,78 @@
     <string name="category_flash_flood">Flash Flood</string>
     <string name="category_fallen_tree">Fallen Tree</string>
     <string name="error_report_title_required">Please enter a short hazard title.</string>
+
+    <!-- Accessibility & Report Card -->
+    <string name="cd_report_photo_preview">Captured hazard photo preview</string>
+    <string name="cd_report_card_photo">Attached hazard photo for %1$s</string>
+    <string name="cd_report_location_spinner">Campus hazard location selector</string>
+    <string name="cd_report_hazard_spinner">Hazard category selector</string>
+    <string name="cd_profile_faculty_spinner">Faculty selector</string>
+    <string name="cd_profile_college_spinner">Residential college selector</string>
+    <string name="cd_profile_mobility_spinner">Mobility preference selector</string>
+    <string name="btn_demo_status">⚙️ Demo Status</string>
+
+    <!-- Report Fragment Layout -->
+    <string name="report_screen_title">Crowdsourced Hazard Reporting</string>
+    <string name="report_screen_subtitle">FR 2.1 GPS &amp; Camera • FR 2.2 Community Verify • FR 3.1 Vision Triage</string>
+    <string name="report_section_location">1. Campus Location &amp; Live GPS</string>
+    <string name="btn_get_real_gps">📍 Get Real GPS</string>
+    <string name="gps_status_landmark_default">Using landmark coordinates</string>
+    <string name="report_section_category">2. Hazard Category</string>
+    <string name="hint_report_title">Short Hazard Title (e.g., ankle-deep flood near bus stop)</string>
+    <string name="hint_report_desc">Details (water depth, blocked lane, landmarks…)</string>
+    <string name="btn_capture_photo">📷 Capture Photo</string>
+    <string name="btn_run_vision_scan">🔍 Run Vision Scan</string>
+    <string name="triage_result_initial">Capture a photo and tap \'Run Vision Scan\' to evaluate severity.</string>
+    <string name="report_pdpa_notice">🔒 PDPA Notice: Location &amp; photo are used solely for UM campus flood safety. Avoid capturing faces or license plates.</string>
+    <string name="btn_submit_report_sqlite">Submit Hazard Report (Saved to SQLite)</string>
+    <string name="report_shared_list_title">Shared Campus Reports</string>
+    <string name="btn_tab_all_campus">All Campus</string>
+    <string name="btn_tab_my_reports">My Reports</string>
+
+    <!-- Weather & AI Fragment Layout -->
+    <string name="weather_screen_title">Weather Forecast &amp; AI Safety Guide</string>
+    <string name="weather_screen_subtitle">Open-Meteo telemetry • Claude AI Advisor &amp; Rules • Background alerts</string>
+    <string name="weather_section_forecast">1. Open-Meteo 6-Hour Forecast &amp; Flood Risk Fusion</string>
+    <string name="weather_loading_telemetry">Loading Open-Meteo telemetry…</string>
+    <string name="weather_loading_risk_matrix">Computing illustrative zone risk estimates from weather data and local reports…</string>
+    <string name="btn_live_api_sync">🔄 Live API Sync</string>
+    <string name="btn_simulate_squall_alert">⛈️ Simulate Squall Alert</string>
+    <string name="cb_bg_weather_alerts_label">Background weather alerts (~15 min via WorkManager)</string>
+    <string name="bg_alert_status_waiting">Background check: waiting for first run…</string>
+    <string name="weather_section_advisor">2. Interactive AI Campus Safety Advisor (Claude + Rules)</string>
+    <string name="btn_prompt_nearest_shelters">Nearest Shelters?</string>
+    <string name="btn_prompt_safe_route">Safe Route Status?</string>
+    <string name="btn_prompt_emergency_contacts">Emergency Contacts</string>
+    <string name="hint_chat_input">Ask about shelters, flooded roads, or SOP…</string>
+    <string name="btn_send_chat">Send</string>
+
+    <!-- Profile Fragment Layout -->
+    <string name="profile_screen_title">Siswa Identity, Safety Profile &amp; Analytics</string>
+    <string name="profile_screen_subtitle">FR 1.1 Siswa Auth • FR 1.2 Emergency/Mobility • FR 1.3 Admin • FR 5.1/5.2 CSV</string>
+    <string name="profile_auth_status_default">Profile and campus email domain check</string>
+    <string name="hint_siswa_email">Siswa Mail (@siswa.um.edu.my)</string>
+    <string name="hint_student_name">Student Full Name</string>
+    <string name="hint_matric_id">Matric ID (e.g. S2104921)</string>
+    <string name="profile_label_faculty_college">Faculty &amp; Residential College (FR 1.1)</string>
+    <string name="profile_label_emergency_mobility">Emergency Contact &amp; Mobility Preference (FR 1.2)</string>
+    <string name="hint_emergency_name">Guardian / Contact Name</string>
+    <string name="hint_emergency_phone">Phone (e.g. 0123456789)</string>
+    <string name="btn_save_profile_label">💾 Verify Siswa Domain &amp; Save Profile</string>
+    <string name="profile_admin_card_title">Local Demo Admin Controls &amp; Broadcast Preview</string>
+    <string name="profile_role_status_default">Current Role: UM Student / Staff</string>
+    <string name="btn_unlock_admin_view">🔐 Unlock Demo Admin View</string>
+    <string name="profile_admin_broadcast_title">📢 Admin Emergency Broadcast Console</string>
+    <string name="hint_broadcast_msg">Enter campus-wide alert banner &amp; push notification…</string>
+    <string name="btn_publish_alert">Publish Alert</string>
+    <string name="btn_clear_banner">Clear Banner</string>
+    <string name="profile_bg_alerts_title">Background Weather Alerts</string>
+    <string name="sw_bg_alerts_label">Check campus weather in the background (about every 15 min)</string>
+    <string name="profile_bg_alerts_note">Uses the fixed UM campus location, never your device location. Illustrative thresholds, not an official MetMalaysia warning.</string>
+    <string name="btn_bg_check_now_label">Run a background check now</string>
+    <string name="btn_bg_simulate_label">⛈️ Simulate squall in background (debug)</string>
+    <string name="profile_summary_export_title">On-Device Report Summary &amp; CSV Export</string>
+    <string name="btn_export_csv_label">📄 Export &amp; Share Full SQLite Report (.CSV)</string>
+    <string name="btn_sync_now_label">☁️ Sync Now</string>
+    <string name="profile_privacy_default">Reports are stored locally in SQLite and synchronized with the ClearFlow server. Claude multimodal AI and rule fallbacks are enabled.</string>
 </resources>

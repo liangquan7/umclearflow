@@ -107,6 +107,9 @@ public class ReportAdapter extends ListAdapter<HazardReport, ReportAdapter.CardH
                 r.locationName, r.latitude, r.longitude, r.timestamp, r.reporterEmail));
         h.body.setText(r.description + "\nAI / Triage: " + r.aiTriageNote);
 
+        h.photo.setContentDescription(h.itemView.getContext().getString(
+                R.string.cd_report_card_photo,
+                (r.title != null && !r.title.isEmpty()) ? r.title : r.hazardType));
         bindPhoto(h.photo, r.photoUri);
 
         h.timeline.setText("📋 Timeline:\n" + r.timeline);
@@ -228,6 +231,7 @@ public class ReportAdapter extends ListAdapter<HazardReport, ReportAdapter.CardH
             photo.setLayoutParams(photoLp);
             photo.setScaleType(ImageView.ScaleType.CENTER_CROP);
             photo.setBackgroundColor(Color.rgb(226, 232, 240));
+            photo.setContentDescription(ctx.getString(R.string.cd_report_photo_preview));
             photo.setVisibility(View.GONE);
             card.addView(photo);
 
@@ -244,7 +248,7 @@ public class ReportAdapter extends ListAdapter<HazardReport, ReportAdapter.CardH
             upvote = smallButton(ctx);
             resolve = smallButton(ctx);
             admin = smallButton(ctx);
-            admin.setText("⚙️ Demo Status");
+            admin.setText(R.string.btn_demo_status);
             row.addView(upvote);
             row.addView(resolve);
             row.addView(admin);
@@ -254,6 +258,8 @@ public class ReportAdapter extends ListAdapter<HazardReport, ReportAdapter.CardH
         private static Button smallButton(Context ctx) {
             Button b = new Button(ctx);
             b.setTextSize(11f);
+            b.setMinHeight(dp(ctx, 48));
+            b.setMinimumHeight(dp(ctx, 48));
             return b;
         }
 
