@@ -1,0 +1,94 @@
+{
+  "started_at": "2026-12-13T04:43:25+00:00",
+  "target": "in-process uvicorn + SQLite (http://127.0.0.1:52869)",
+  "host": "Linux x86_64, Python 3.13.18, 4 CPUs",
+  "config": {
+    "levels": [
+      50,
+      100
+    ],
+    "requests_per_client": 5,
+    "read_ratio": 0.7,
+    "p95_budget_ms": 1000.0,
+    "seed_reports": 100
+  },
+  "levels": [
+    {
+      "concurrent_clients": 50,
+      "requests": 250,
+      "wall_time_s": 1.01,
+      "throughput_rps": 247.6,
+      "errors": 0,
+      "error_examples": [],
+      "overall": {
+        "count": 250,
+        "mean_ms": 179.48,
+        "p50_ms": 182.82,
+        "p95_ms": 231.87,
+        "p99_ms": 235.49,
+        "max_ms": 235.93
+      },
+      "by_endpoint": {
+        "GET /reports": {
+          "count": 175,
+          "mean_ms": 191.96,
+          "p50_ms": 198.55,
+          "p95_ms": 233.2,
+          "p99_ms": 235.59,
+          "max_ms": 235.93
+        },
+        "POST /reports": {
+          "count": 75,
+          "mean_ms": 150.36,
+          "p50_ms": 169.57,
+          "p95_ms": 192.51,
+          "p99_ms": 193.85,
+          "max_ms": 194.25
+        }
+      },
+      "p95_ok": true
+    },
+    {
+      "concurrent_clients": 100,
+      "requests": 500,
+      "wall_time_s": 2.146,
+      "throughput_rps": 233.0,
+      "errors": 0,
+      "error_examples": [],
+      "overall": {
+        "count": 500,
+        "mean_ms": 387.7,
+        "p50_ms": 409.27,
+        "p95_ms": 466.3,
+        "p99_ms": 475.85,
+        "max_ms": 478.37
+      },
+      "by_endpoint": {
+        "GET /reports": {
+          "count": 350,
+          "mean_ms": 399.86,
+          "p50_ms": 411.0,
+          "p95_ms": 469.81,
+          "p99_ms": 476.83,
+          "max_ms": 478.37
+        },
+        "POST /reports": {
+          "count": 150,
+          "mean_ms": 359.32,
+          "p50_ms": 402.47,
+          "p95_ms": 419.21,
+          "p99_ms": 440.08,
+          "max_ms": 448.93
+        }
+      },
+      "p95_ok": true
+    }
+  ],
+  "write_check": {
+    "checked": true,
+    "expected": 225,
+    "missing": 0,
+    "missing_examples": []
+  },
+  "passed": true
+}

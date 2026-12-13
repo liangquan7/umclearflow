@@ -28,7 +28,7 @@ from pathlib import Path
 from typing import Optional
 
 from fastapi import APIRouter, File, Form, Header, HTTPException, Query, Request, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 
 router = APIRouter(prefix="/api/v1", tags=["reports"])
@@ -246,10 +246,13 @@ def list_reports(device_id: str = Query("", max_length=64), limit: int = Query(2
         if device_id:
             for v in db.execute("SELECT report_id, vote_type FROM votes WHERE device_id=?", (device_id,)):
                 (ups if v["vote_type"] == "UPVOTE" else ress).add(v["report_id"])
-        return {
+        payload = {
             "reports": [_report_json(r, device_id, r["id"] in ups, r["id"] in ress) for r in rows],
             "server_time": _now_ms(),
         }
+    # The payload is already plain JSON types. Returning it directly skips FastAPI's per-field
+    # jsonable_encoder pass, which dominated sync latency under load (see evaluation/bench_nfr.py).
+    return JSONResponse(content=payload)
 
 
 @router.post("/reports")

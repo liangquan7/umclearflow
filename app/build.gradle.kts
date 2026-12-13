@@ -71,4 +71,6 @@ dependencies {
     testImplementation("org.json:json:20240303")
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)
+    androidTestImplementation(libs.espresso.intents)
+    androidTestImplementation(libs.test.rules)
 }

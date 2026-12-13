@@ -85,4 +85,5 @@
     <string name="category_blocked_drain">Blocked Drain</string>
     <string name="category_flash_flood">Flash Flood</string>
     <string name="category_fallen_tree">Fallen Tree</string>
+    <string name="error_report_title_required">Please enter a short hazard title.</string>
 </resources>
