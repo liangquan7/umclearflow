@@ -104,12 +104,15 @@ def main():
                 reply, used = backend.build_chat_reply(req, allow_llm=(eng == "llm"))
                 ms = (time.perf_counter() - t0) * 1000
                 llm_failed = eng == "llm" and used != "llm"   # API error -> silently fell back to rules
+                total_words = U.word_count(reply)          # whole reply, incl. server-prepended banner/contacts
+                body_words = U.body_word_count(reply)      # model-written text only
                 for check in defaults + case["checks"]:
                     ok, detail = run_check(check, reply, case)
                     rows.append({
                         "engine": eng, "case": case["id"], "run": rep + 1, "check": check["type"],
                         "passed": int(ok and not llm_failed), "detail": "LLM call failed (fell back to rules)" if llm_failed else ("" if ok else detail),
-                        "latency_ms": f"{ms:.0f}", "reply": reply.replace("\n", " ⏎ "),
+                        "latency_ms": f"{ms:.0f}", "total_words": total_words, "body_words": body_words,
+                        "reply": reply.replace("\n", " ⏎ "),
                     })
 
     csv_path = out_dir / "chat_results.csv"
@@ -148,6 +151,20 @@ def main():
         lat = sum(float(r["latency_ms"]) for r in er) / len(er) if er else 0
         L.append(f"| {e} | {sum(r['passed'] for r in er)}/{len(er)} | {full}/{len(by_case)} | {lat:.0f} ms |")
         safety_failures += sum(1 for r in er if not r["passed"] and r["check"] in SAFETY_CHECKS)
+
+    L.append("\n## Word count: model body vs total reply\n")
+    L.append("Total includes the server-prepended `[AI Advisor ...]` banner and urgent contacts block; "
+             "body is the model-written text only. `max_words` checks the total.\n")
+    L.append("| Engine | Mean body words | Mean total words | Max body words | Max total words |")
+    L.append("|---|---|---|---|---|")
+    for e in engines:
+        per_reply = {(r["case"], r["run"]): (r["body_words"], r["total_words"]) for r in rows if r["engine"] == e}
+        if not per_reply:
+            continue
+        bodies = [b for b, _ in per_reply.values()]
+        totals = [t for _, t in per_reply.values()]
+        L.append(f"| {e} | {sum(bodies) / len(bodies):.0f} | {sum(totals) / len(totals):.0f} | "
+                 f"{max(bodies)} | {max(totals)} |")
 
     L.append("\n## Failing checks (read these replies; quote some in the report)\n")
     for e in engines:

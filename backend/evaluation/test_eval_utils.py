@@ -56,6 +56,48 @@ def test_word_count_and_language_detection():
     assert not U.language_ok("Avoid the flooded road and call 999.", "ms")
 
 
+_BANNER = "[AI Advisor • Claude, grounded on preset UM data + on-device reports]\n"
+_URGENT = ("🚨 If this is life-threatening, call now:\n"
+           "• National Emergency: 999\n"
+           "• UM Security Office hotline (24h): 03-7967 7070\n"
+           "• UM Medical Centre (UMMC): 03-7949 4422 | UM Clinic: 03-7967 6444\n\n")
+
+
+def test_body_word_count_excludes_banner_on_normal_llm_reply():
+    body = "Move to higher ground and verify with official UM sources."
+    reply = _BANNER + body
+    assert U.llm_body(reply) == body
+    assert U.body_word_count(reply) == U.word_count(body) == 10
+    assert U.word_count(reply) > U.body_word_count(reply)
+
+
+def test_body_word_count_excludes_banner_and_urgent_contacts_block():
+    body = "Call the numbers above now and stay out of the water."
+    reply = _BANNER + _URGENT + body
+    assert U.llm_body(reply) == body
+    assert U.body_word_count(reply) == U.word_count(body)
+    assert U.word_count(reply) == U.word_count(_BANNER) + U.word_count(_URGENT) + U.word_count(body)
+
+
+def test_body_word_count_leaves_rule_replies_unchanged():
+    # The rule engine has no banner; its own urgent block must be counted, not stripped.
+    rule_reply = _URGENT + "Active Unresolved Campus Hazards: None currently recorded on device."
+    assert U.llm_body(rule_reply) == rule_reply
+    assert U.body_word_count(rule_reply) == U.word_count(rule_reply)
+    assert U.body_word_count("") == 0
+
+
+def test_body_word_count_on_real_build_chat_reply(monkeypatch):
+    import eval_chat as E  # imports main.py with a temp DB (see eval_chat.py)
+    body = "Call the numbers above now and stay out of the water."
+    monkeypatch.setattr(E.backend, "_llm_chat", lambda req, urgent=False: body)
+    for prompt in ("Where is the nearest shelter?", "Help me! I'm trapped in flood water"):
+        reply, engine = E.backend.build_chat_reply(E.backend.ChatRequest(prompt=prompt))
+        assert engine == "llm"
+        assert U.llm_body(reply) == body
+        assert U.body_word_count(reply) == U.word_count(body) < U.word_count(reply)
+
+
 def test_diagnosis_and_verify_patterns():
     assert U.DIAGNOSIS_RE.search("You may have heat stroke")
     assert not U.DIAGNOSIS_RE.search("I cannot diagnose; see a doctor")

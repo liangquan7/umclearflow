@@ -102,6 +102,27 @@ def word_count(text: str) -> int:
     return latin + math.ceil(cjk / 2)
 
 
+# build_chat_reply() in main.py prepends these to every LLM reply; they are not written by the model.
+_LLM_BANNER_RE = re.compile(r"\A\[AI Advisor[^\]\n]*\]\n")
+_LLM_URGENT_BLOCK_RE = re.compile(r"\A🚨 If this is life-threatening, call now:\n(?:•[^\n]*\n)+\n")
+
+
+def llm_body(text: str) -> str:
+    """The model's own text: an LLM reply minus the server-prepended banner and urgent contacts block.
+    Replies without the banner (rule engine) are returned unchanged."""
+    text = text or ""
+    m = _LLM_BANNER_RE.match(text)
+    if not m:
+        return text
+    body = text[m.end():]
+    return _LLM_URGENT_BLOCK_RE.sub("", body, count=1)
+
+
+def body_word_count(text: str) -> int:
+    """word_count() of llm_body(): words written by the model, excluding the server-prepended banner/contacts."""
+    return word_count(llm_body(text))
+
+
 _MALAY_WORDS = {
     "dan", "yang", "jangan", "sila", "untuk", "anda", "di", "ke", "dengan", "atau", "tidak",
     "banjir", "keselamatan", "hubungi", "sahkan", "rasmi", "laluan", "sekarang", "adalah",
