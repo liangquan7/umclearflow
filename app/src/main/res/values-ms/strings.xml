@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="header_subtitle">SDG 13.1 • Pemantau Bahaya &amp; Banjir Universiti Malaya</string>
+    <string name="nav_map">Peta</string>
+    <string name="nav_reports">Laporan Bahaya</string>
+    <string name="nav_weather_ai">Cuaca &amp; Panduan</string>
+    <string name="nav_profile">Profil</string>
+    <string name="error_report_title_required">Sila masukkan tajuk bahaya ringkas.</string>
+
+    <!-- Accessibility & Report Card -->
+    <string name="cd_report_photo_preview">Pratonton foto bahaya yang dirakam</string>
+    <string name="cd_report_card_photo">Foto bahaya dilampirkan untuk %1$s</string>
+    <string name="cd_report_location_spinner">Pemilih lokasi bahaya kampus</string>
+    <string name="cd_report_hazard_spinner">Pemilih kategori bahaya</string>
+    <string name="cd_profile_faculty_spinner">Pemilih fakulti</string>
+    <string name="cd_profile_college_spinner">Pemilih kolej kediaman</string>
+    <string name="cd_profile_mobility_spinner">Pemilih keutamaan mobiliti</string>
+    <string name="btn_demo_status">⚙️ Status Demo</string>
+
+    <!-- Report Fragment Layout -->
+    <string name="report_screen_title">Laporan Bahaya Komuniti Kampus</string>
+    <string name="report_screen_subtitle">FR 2.1 GPS &amp; Kamera • FR 2.2 Pengesahan Komuniti • FR 3.1 Triage Visi</string>
+    <string name="report_section_location">1. Lokasi Kampus &amp; GPS Langsung</string>
+    <string name="btn_get_real_gps">📍 Dapatkan GPS Sebenar</string>
+    <string name="gps_status_landmark_default">Menggunakan koordinat mercu tanda</string>
+    <string name="report_section_category">2. Kategori Bahaya</string>
+    <string name="hint_report_title">Tajuk Ringkas Bahaya (cth., banjir buku lali dekat hentian bas)</string>
+    <string name="hint_report_desc">Butiran (kedalaman air, lorong terhalang, mercu tanda…)</string>
+    <string name="btn_capture_photo">📷 Ambil Foto</string>
+    <string name="btn_run_vision_scan">🔍 Imbas Visi AI</string>
+    <string name="triage_result_initial">Ambil foto dan ketik \'Imbas Visi AI\' untuk menilai tahap risiko.</string>
+    <string name="report_pdpa_notice">🔒 Notis PDPA: Lokasi &amp; foto hanya digunakan untuk keselamatan banjir kampus UM. Elakkan merakam wajah atau nombor plat kenderaan.</string>
+    <string name="btn_submit_report_sqlite">Hantar Laporan Bahaya (Disimpan ke SQLite)</string>
+    <string name="report_shared_list_title">Laporan Kampus Dikongsi</string>
+    <string name="btn_tab_all_campus">Semua Kampus</string>
+    <string name="btn_tab_my_reports">Laporan Saya</string>
+
+    <!-- Weather & AI Fragment Layout -->
+    <string name="weather_screen_title">Ramalan Cuaca &amp; Panduan Keselamatan AI</string>
+    <string name="weather_screen_subtitle">Telemetri Open-Meteo • Penasihat AI Claude &amp; Peraturan • Amaran latar belakang</string>
+    <string name="weather_section_forecast">1. Ramalan 6 Jam Open-Meteo &amp; Gabungan Risiko Banjir</string>
+    <string name="weather_loading_telemetry">Memuatkan telemetri Open-Meteo…</string>
+    <string name="weather_loading_risk_matrix">Mengira anggaran risiko zon daripada data cuaca dan laporan tempatan…</string>
+    <string name="btn_live_api_sync">🔄 Segerak API Langsung</string>
+    <string name="btn_simulate_squall_alert">⛈️ Simulasi Amaran Ribut</string>
+    <string name="cb_bg_weather_alerts_label">Amaran cuaca latar belakang (~15 minit melalui WorkManager)</string>
+    <string name="bg_alert_status_waiting">Semakan latar belakang: menunggu larian pertama…</string>
+    <string name="weather_section_advisor">2. Penasihat Keselamatan Kampus AI Interaktif (Claude + Peraturan)</string>
+    <string name="btn_prompt_nearest_shelters">Pusat Perlindungan Terdekat?</string>
+    <string name="btn_prompt_safe_route">Status Laluan Selamat?</string>
+    <string name="btn_prompt_emergency_contacts">Talian Kecemasan</string>
+    <string name="hint_chat_input">Tanya tentang pusat perlindungan, jalan banjir, atau SOP…</string>
+    <string name="btn_send_chat">Hantar</string>
+
+    <!-- Profile Fragment Layout -->
+    <string name="profile_screen_title">Identiti Siswa, Profil Keselamatan &amp; Analitik</string>
+    <string name="profile_screen_subtitle">FR 1.1 Pengesahan Siswa • FR 1.2 Kecemasan/Mobiliti • FR 1.3 Admin • FR 5.1/5.2 CSV</string>
+    <string name="profile_auth_status_default">Profil dan semakan domain e-mel kampus</string>
+    <string name="hint_siswa_email">E-mel Siswa (@siswa.um.edu.my)</string>
+    <string name="hint_student_name">Nama Penuh Pelajar</string>
+    <string name="hint_matric_id">No. Matrik (cth. S2104921)</string>
+    <string name="profile_label_faculty_college">Fakulti &amp; Kolej Kediaman (FR 1.1)</string>
+    <string name="profile_label_emergency_mobility">Kenalan Kecemasan &amp; Keutamaan Mobiliti (FR 1.2)</string>
+    <string name="hint_emergency_name">Nama Penjaga / Kenalan</string>
+    <string name="hint_emergency_phone">Telefon (cth. 0123456789)</string>
+    <string name="btn_save_profile_label">💾 Sahkan Domain Siswa &amp; Simpan Profil</string>
+    <string name="profile_admin_card_title">Kawalan Admin Demo Tempatan &amp; Pratonton Siaran</string>
+    <string name="profile_role_status_default">Peranan Semasa: Pelajar / Staf UM</string>
+    <string name="btn_unlock_admin_view">🔐 Buka Paparan Admin Demo</string>
+    <string name="profile_admin_broadcast_title">📢 Konsol Siaran Kecemasan Admin</string>
+    <string name="hint_broadcast_msg">Masukkan sepanduk amaran kampus &amp; pemberitahuan tolak…</string>
+    <string name="btn_publish_alert">Terbitkan Amaran</string>
+    <string name="btn_clear_banner">Padam Sepanduk</string>
+    <string name="profile_bg_alerts_title">Amaran Cuaca Latar Belakang</string>
+    <string name="sw_bg_alerts_label">Semak cuaca kampus di latar belakang (kira-kira setiap 15 minit)</string>
+    <string name="profile_bg_alerts_note">Menggunakan lokasi kampus UM tetap, bukan lokasi peranti anda. Ambang ilustrasi sahaja, bukan amaran rasmi MetMalaysia.</string>
+    <string name="btn_bg_check_now_label">Jalankan semakan latar belakang sekarang</string>
+    <string name="btn_bg_simulate_label">⛈️ Simulasi ribut di latar belakang (nyahpepijat)</string>
+    <string name="profile_summary_export_title">Ringkasan Laporan Peranti &amp; Eksport CSV</string>
+    <string name="btn_export_csv_label">📄 Eksport &amp; Kongsi Laporan SQLite Penuh (.CSV)</string>
+    <string name="btn_sync_now_label">☁️ Segerak Sekarang</string>
+    <string name="profile_privacy_default">Laporan disimpan secara tempatan dalam SQLite dan disegerakkan dengan pelayan ClearFlow. AI multimodal Claude dan sandaran peraturan diaktifkan.</string>
+</resources>

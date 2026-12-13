@@ -13,7 +13,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Weather Forecast &amp; AI Safety Guide"
+            android:text="@string/weather_screen_title"
             android:textColor="#0F172A"
             android:textSize="18sp"
             android:textStyle="bold" />
@@ -22,7 +22,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="10dp"
-            android:text="Open-Meteo telemetry • Claude AI Advisor &amp; Rules • Background alerts"
+            android:text="@string/weather_screen_subtitle"
             android:textColor="#64748B"
             android:textSize="12sp" />
 
@@ -38,7 +38,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="1. Open-Meteo 6-Hour Forecast &amp; Flood Risk Fusion"
+                android:text="@string/weather_section_forecast"
                 android:textColor="#1E293B"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -50,7 +50,7 @@
                 android:layout_marginTop="8dp"
                 android:background="#F1F5F9"
                 android:padding="10dp"
-                android:text="Loading Open-Meteo telemetry..."
+                android:text="@string/weather_loading_telemetry"
                 android:textColor="#0F172A"
                 android:textSize="12sp" />
 
@@ -61,7 +61,7 @@
                 android:layout_marginTop="8dp"
                 android:background="#FEF2F2"
                 android:padding="10dp"
-                android:text="Computing illustrative zone risk estimates from weather data and local reports..."
+                android:text="@string/weather_loading_risk_matrix"
                 android:textColor="#991B1B"
                 android:textSize="12sp" />
 
@@ -75,19 +75,21 @@
                     android:id="@+id/btn_refresh_weather"
                     style="?attr/materialButtonOutlinedStyle"
                     android:layout_width="0dp"
-                    android:layout_height="40dp"
+                    android:layout_height="wrap_content"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
-                    android:text="🔄 Live API Sync"
+                    android:minHeight="48dp"
+                    android:text="@string/btn_live_api_sync"
                     android:textSize="11sp" />
 
                 <Button
                     android:id="@+id/btn_simulate_squall"
                     android:layout_width="0dp"
-                    android:layout_height="40dp"
+                    android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:backgroundTint="#DC2626"
-                    android:text="⛈️ Simulate Squall Alert"
+                    android:minHeight="48dp"
+                    android:text="@string/btn_simulate_squall_alert"
                     android:textColor="#FFFFFF"
                     android:textSize="11sp" />
             </LinearLayout>
@@ -100,7 +102,7 @@
                 android:layout_marginTop="8dp"
                 android:checked="true"
                 android:minHeight="48dp"
-                android:text="Background weather alerts (~15 min via WorkManager)"
+                android:text="@string/cb_bg_weather_alerts_label"
                 android:textColor="#1E293B"
                 android:textSize="12sp" />
 
@@ -108,7 +110,7 @@
                 android:id="@+id/tv_bg_alert_status"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Background check: waiting for first run..."
+                android:text="@string/bg_alert_status_waiting"
                 android:textColor="#64748B"
                 android:textSize="11sp" />
         </LinearLayout>
@@ -126,7 +128,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="2. Interactive AI Campus Safety Advisor (Claude + Rules)"
+                android:text="@string/weather_section_advisor"
                 android:textColor="#1E293B"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -147,26 +149,29 @@
                         android:id="@+id/btn_prompt_shelter"
                         style="?attr/materialButtonOutlinedStyle"
                         android:layout_width="wrap_content"
-                        android:layout_height="34dp"
+                        android:layout_height="wrap_content"
                         android:layout_marginEnd="6dp"
-                        android:text="Nearest Shelters?"
+                        android:minHeight="48dp"
+                        android:text="@string/btn_prompt_nearest_shelters"
                         android:textSize="11sp" />
 
                     <Button
                         android:id="@+id/btn_prompt_route"
                         style="?attr/materialButtonOutlinedStyle"
                         android:layout_width="wrap_content"
-                        android:layout_height="34dp"
+                        android:layout_height="wrap_content"
                         android:layout_marginEnd="6dp"
-                        android:text="Safe Route Status?"
+                        android:minHeight="48dp"
+                        android:text="@string/btn_prompt_safe_route"
                         android:textSize="11sp" />
 
                     <Button
                         android:id="@+id/btn_prompt_sos"
                         style="?attr/materialButtonOutlinedStyle"
                         android:layout_width="wrap_content"
-                        android:layout_height="34dp"
-                        android:text="Emergency Contacts"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:text="@string/btn_prompt_emergency_contacts"
                         android:textSize="11sp" />
                 </LinearLayout>
             </HorizontalScrollView>
@@ -194,18 +199,20 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:hint="Ask about shelters, flooded roads, or SOP..."
+                    android:hint="@string/hint_chat_input"
                     android:inputType="textCapSentences"
+                    android:minHeight="48dp"
                     android:textColor="#0F172A"
                     android:textSize="13sp" />
 
                 <Button
                     android:id="@+id/btn_send_chat"
                     android:layout_width="wrap_content"
-                    android:layout_height="40dp"
+                    android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
                     android:backgroundTint="#2563EB"
-                    android:text="Send"
+                    android:minHeight="48dp"
+                    android:text="@string/btn_send_chat"
                     android:textColor="#FFFFFF"
                     android:textSize="12sp" />
             </LinearLayout>

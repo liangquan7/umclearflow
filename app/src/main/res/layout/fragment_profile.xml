@@ -13,7 +13,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Siswa Identity, Safety Profile &amp; Analytics"
+            android:text="@string/profile_screen_title"
             android:textColor="#0F172A"
             android:textSize="18sp"
             android:textStyle="bold" />
@@ -22,7 +22,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="10dp"
-            android:text="FR 1.1 Siswa Auth • FR 1.2 Emergency/Mobility • FR 1.3 Admin • FR 5.1/5.2 CSV"
+            android:text="@string/profile_screen_subtitle"
             android:textColor="#64748B"
             android:textSize="12sp" />
 
@@ -41,7 +41,7 @@
                 android:layout_height="wrap_content"
                 android:background="#DCFCE7"
                 android:padding="8dp"
-                android:text="Profile and campus email domain check"
+                android:text="@string/profile_auth_status_default"
                 android:textColor="#166534"
                 android:textSize="12sp"
                 android:textStyle="bold" />
@@ -51,8 +51,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:hint="Siswa Mail (@siswa.um.edu.my)"
+                android:hint="@string/hint_siswa_email"
                 android:inputType="textEmailAddress"
+                android:minHeight="48dp"
                 android:textColor="#0F172A"
                 android:textSize="13sp" />
 
@@ -66,8 +67,9 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:hint="Student Full Name"
+                    android:hint="@string/hint_student_name"
                     android:inputType="textPersonName"
+                    android:minHeight="48dp"
                     android:textColor="#0F172A"
                     android:textSize="13sp" />
 
@@ -77,8 +79,9 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
                     android:layout_weight="1"
-                    android:hint="Matric ID (e.g. S2104921)"
+                    android:hint="@string/hint_matric_id"
                     android:inputType="textCapCharacters"
+                    android:minHeight="48dp"
                     android:textColor="#0F172A"
                     android:textSize="13sp" />
             </LinearLayout>
@@ -87,26 +90,28 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:text="Faculty &amp; Residential College (FR 1.1)"
+                android:text="@string/profile_label_faculty_college"
                 android:textColor="#475569"
                 android:textSize="12sp" />
 
             <Spinner
                 android:id="@+id/spinner_faculty"
                 android:layout_width="match_parent"
-                android:layout_height="40dp" />
+                android:layout_height="48dp"
+                android:contentDescription="@string/cd_profile_faculty_spinner" />
 
             <Spinner
                 android:id="@+id/spinner_college"
                 android:layout_width="match_parent"
-                android:layout_height="40dp"
-                android:layout_marginTop="4dp" />
+                android:layout_height="48dp"
+                android:layout_marginTop="4dp"
+                android:contentDescription="@string/cd_profile_college_spinner" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="Emergency Contact &amp; Mobility Preference (FR 1.2)"
+                android:text="@string/profile_label_emergency_mobility"
                 android:textColor="#475569"
                 android:textSize="12sp" />
 
@@ -120,8 +125,9 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:hint="Guardian / Contact Name"
+                    android:hint="@string/hint_emergency_name"
                     android:inputType="textPersonName"
+                    android:minHeight="48dp"
                     android:textColor="#0F172A"
                     android:textSize="13sp" />
 
@@ -131,8 +137,9 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
                     android:layout_weight="1"
-                    android:hint="Phone (e.g. 0123456789)"
+                    android:hint="@string/hint_emergency_phone"
                     android:inputType="phone"
+                    android:minHeight="48dp"
                     android:textColor="#0F172A"
                     android:textSize="13sp" />
             </LinearLayout>
@@ -140,16 +147,18 @@
             <Spinner
                 android:id="@+id/spinner_mobility"
                 android:layout_width="match_parent"
-                android:layout_height="40dp"
-                android:layout_marginTop="4dp" />
+                android:layout_height="48dp"
+                android:layout_marginTop="4dp"
+                android:contentDescription="@string/cd_profile_mobility_spinner" />
 
             <Button
                 android:id="@+id/btn_save_profile"
                 android:layout_width="match_parent"
-                android:layout_height="42dp"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:backgroundTint="#2563EB"
-                android:text="💾 Verify Siswa Domain &amp; Save Profile"
+                android:minHeight="48dp"
+                android:text="@string/btn_save_profile_label"
                 android:textColor="#FFFFFF"
                 android:textSize="12sp"
                 android:textStyle="bold" />
@@ -168,7 +177,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Local Demo Admin Controls &amp; Broadcast Preview"
+                android:text="@string/profile_admin_card_title"
                 android:textColor="#1E293B"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -178,7 +187,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Current Role: UM Student / Staff"
+                android:text="@string/profile_role_status_default"
                 android:textColor="#475569"
                 android:textSize="12sp" />
 
@@ -186,9 +195,10 @@
                 android:id="@+id/btn_toggle_admin"
                 style="?attr/materialButtonOutlinedStyle"
                 android:layout_width="match_parent"
-                android:layout_height="40dp"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:text="🔐 Unlock Demo Admin View"
+                android:minHeight="48dp"
+                android:text="@string/btn_unlock_admin_view"
                 android:textSize="12sp" />
 
             <!-- 仅在通过 PIN 鉴权后显示的管理员专属应急广播面板 -->
@@ -205,7 +215,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="📢 Admin Emergency Broadcast Console"
+                    android:text="@string/profile_admin_broadcast_title"
                     android:textColor="#92400E"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -214,7 +224,8 @@
                     android:id="@+id/et_broadcast_msg"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Enter campus-wide alert banner &amp; push notification..."
+                    android:hint="@string/hint_broadcast_msg"
+                    android:minHeight="48dp"
                     android:textColor="#0F172A"
                     android:textSize="12sp" />
 
@@ -226,11 +237,12 @@
                     <Button
                         android:id="@+id/btn_publish_broadcast"
                         android:layout_width="0dp"
-                        android:layout_height="38dp"
+                        android:layout_height="wrap_content"
                         android:layout_marginEnd="6dp"
                         android:layout_weight="1"
                         android:backgroundTint="#D97706"
-                        android:text="Publish Alert"
+                        android:minHeight="48dp"
+                        android:text="@string/btn_publish_alert"
                         android:textColor="#FFFFFF"
                         android:textSize="11sp" />
 
@@ -238,9 +250,10 @@
                         android:id="@+id/btn_clear_broadcast"
                         style="?attr/materialButtonOutlinedStyle"
                         android:layout_width="0dp"
-                        android:layout_height="38dp"
+                        android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Clear Banner"
+                        android:minHeight="48dp"
+                        android:text="@string/btn_clear_banner"
                         android:textSize="11sp" />
                 </LinearLayout>
             </LinearLayout>
@@ -259,7 +272,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Background Weather Alerts"
+                android:text="@string/profile_bg_alerts_title"
                 android:textColor="#1E293B"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -269,7 +282,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:minHeight="48dp"
-                android:text="Check campus weather in the background (about every 15 min)"
+                android:text="@string/sw_bg_alerts_label"
                 android:textColor="#0F172A"
                 android:textSize="13sp" />
 
@@ -286,7 +299,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:text="Uses the fixed UM campus location, never your device location. Illustrative thresholds, not an official MetMalaysia warning."
+                android:text="@string/profile_bg_alerts_note"
                 android:textColor="#64748B"
                 android:textSize="11sp" />
 
@@ -294,18 +307,20 @@
                 android:id="@+id/btn_bg_check_now"
                 style="?attr/materialButtonOutlinedStyle"
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="Run a background check now"
+                android:minHeight="48dp"
+                android:text="@string/btn_bg_check_now_label"
                 android:textSize="12sp" />
 
             <Button
                 android:id="@+id/btn_bg_simulate"
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
                 android:backgroundTint="#DC2626"
-                android:text="⛈️ Simulate squall in background (debug)"
+                android:minHeight="48dp"
+                android:text="@string/btn_bg_simulate_label"
                 android:textColor="#FFFFFF"
                 android:textSize="12sp" />
         </LinearLayout>
@@ -323,7 +338,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="On-Device Report Summary &amp; CSV Export"
+                android:text="@string/profile_summary_export_title"
                 android:textColor="#1E293B"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -341,10 +356,11 @@
             <Button
                 android:id="@+id/btn_export_csv"
                 android:layout_width="match_parent"
-                android:layout_height="42dp"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:backgroundTint="#0F172A"
-                android:text="📄 Export &amp; Share Full SQLite Report (.CSV)"
+                android:minHeight="48dp"
+                android:text="@string/btn_export_csv_label"
                 android:textColor="#FFFFFF"
                 android:textSize="12sp" />
 
@@ -352,9 +368,10 @@
                 android:id="@+id/btn_sync_now"
                 style="?attr/materialButtonOutlinedStyle"
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="☁️ Sync Now"
+                android:minHeight="48dp"
+                android:text="@string/btn_sync_now_label"
                 android:textSize="12sp" />
 
             <TextView
@@ -362,7 +379,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="Reports are stored locally in SQLite and synchronized with the ClearFlow server. Claude multimodal AI and rule fallbacks are enabled."
+                android:text="@string/profile_privacy_default"
                 android:textColor="#64748B"
                 android:textSize="11sp" />
         </LinearLayout>

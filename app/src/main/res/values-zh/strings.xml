@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="header_subtitle">SDG 13.1 • 马来亚大学校园隐患与防洪卫士</string>
+    <string name="nav_map">地图</string>
+    <string name="nav_reports">隐患上报</string>
+    <string name="nav_weather_ai">气象与助手</string>
+    <string name="nav_profile">个人中心</string>
+    <string name="error_report_title_required">请输入简短的隐患标题。</string>
+
+    <!-- Accessibility & Report Card -->
+    <string name="cd_report_photo_preview">已拍摄的隐患照片预览</string>
+    <string name="cd_report_card_photo">隐患工单 %1$s 的现场照片</string>
+    <string name="cd_report_location_spinner">校园隐患地点选择器</string>
+    <string name="cd_report_hazard_spinner">隐患类别选择器</string>
+    <string name="cd_profile_faculty_spinner">学院选择器</string>
+    <string name="cd_profile_college_spinner">宿舍学院选择器</string>
+    <string name="cd_profile_mobility_spinner">出行偏好选择器</string>
+    <string name="btn_demo_status">⚙️ 演示状态</string>
+
+    <!-- Report Fragment Layout -->
+    <string name="report_screen_title">校园众包隐患上报</string>
+    <string name="report_screen_subtitle">FR 2.1 GPS 与拍照 • FR 2.2 社区核验 • FR 3.1 视觉分诊</string>
+    <string name="report_section_location">1. 校园地标与实时 GPS</string>
+    <string name="btn_get_real_gps">📍 获取真实 GPS</string>
+    <string name="gps_status_landmark_default">当前使用地标坐标</string>
+    <string name="report_section_category">2. 隐患类别</string>
+    <string name="hint_report_title">简短隐患标题（如：巴士站旁积水没过脚踝）</string>
+    <string name="hint_report_desc">详细情况（水深、受阻车道、附近标志物…）</string>
+    <string name="btn_capture_photo">📷 拍摄照片</string>
+    <string name="btn_run_vision_scan">🔍 运行 AI 视觉扫描</string>
+    <string name="triage_result_initial">拍摄照片后点击“运行 AI 视觉扫描”以评估隐患等级。</string>
+    <string name="report_pdpa_notice">🔒 PDPA 隐私声明：位置与照片仅用于 UM 校园防洪安全，请避免拍摄人脸或车牌。</string>
+    <string name="btn_submit_report_sqlite">提交隐患报告（先保存至本地 SQLite）</string>
+    <string name="report_shared_list_title">校园共享隐患列表</string>
+    <string name="btn_tab_all_campus">全校工单</string>
+    <string name="btn_tab_my_reports">我的上报</string>
+
+    <!-- Weather & AI Fragment Layout -->
+    <string name="weather_screen_title">天气预报与 AI 安全指南</string>
+    <string name="weather_screen_subtitle">Open-Meteo 气象 • Claude AI 安全助手与规则兜底 • 后台预警</string>
+    <string name="weather_section_forecast">1. Open-Meteo 6 小时预报与内涝风险融合</string>
+    <string name="weather_loading_telemetry">正在加载 Open-Meteo 气象数据…</string>
+    <string name="weather_loading_risk_matrix">正在结合气象数据与本地工单计算校园区域风险估值…</string>
+    <string name="btn_live_api_sync">🔄 同步实时气象</string>
+    <string name="btn_simulate_squall_alert">⛈️ 模拟暴雨预警</string>
+    <string name="cb_bg_weather_alerts_label">后台天气预警（通过 WorkManager 约每 15 分钟检查）</string>
+    <string name="bg_alert_status_waiting">后台检查：等待首次运行…</string>
+    <string name="weather_section_advisor">2. 交互式 AI 校园安全顾问（Claude + 规则兜底）</string>
+    <string name="btn_prompt_nearest_shelters">最近避难所？</string>
+    <string name="btn_prompt_safe_route">安全路线状态？</string>
+    <string name="btn_prompt_emergency_contacts">紧急联系电话</string>
+    <string name="hint_chat_input">询问避难所、积水路段或应急指南…</string>
+    <string name="btn_send_chat">发送</string>
+
+    <!-- Profile Fragment Layout -->
+    <string name="profile_screen_title">Siswa 身份、安全档案与统计分析</string>
+    <string name="profile_screen_subtitle">FR 1.1 Siswa 校验 • FR 1.2 紧急联系/出行 • FR 1.3 管理员 • FR 5.1/5.2 CSV</string>
+    <string name="profile_auth_status_default">个人档案与校园邮箱域名校验</string>
+    <string name="hint_siswa_email">Siswa 邮箱 (@siswa.um.edu.my)</string>
+    <string name="hint_student_name">学生姓名</string>
+    <string name="hint_matric_id">学号（如 S2104921）</string>
+    <string name="profile_label_faculty_college">学院与宿舍学院 (FR 1.1)</string>
+    <string name="profile_label_emergency_mobility">紧急联系人与出行偏好 (FR 1.2)</string>
+    <string name="hint_emergency_name">监护人 / 联系人姓名</string>
+    <string name="hint_emergency_phone">联系电话（如 0123456789）</string>
+    <string name="btn_save_profile_label">💾 校验 Siswa 域名并保存档案</string>
+    <string name="profile_admin_card_title">本地演示管理员控制与广播预览</string>
+    <string name="profile_role_status_default">当前角色：UM 学生 / 教职工</string>
+    <string name="btn_unlock_admin_view">🔐 解锁演示管理员视图</string>
+    <string name="profile_admin_broadcast_title">📢 管理员应急广播控制台</string>
+    <string name="hint_broadcast_msg">输入全校预警横幅与推送通知内容…</string>
+    <string name="btn_publish_alert">发布预警</string>
+    <string name="btn_clear_banner">清除横幅</string>
+    <string name="profile_bg_alerts_title">后台天气预警</string>
+    <string name="sw_bg_alerts_label">在后台检查校园天气（约每 15 分钟）</string>
+    <string name="profile_bg_alerts_note">使用固定的 UM 校园坐标，不采集您的设备位置。仅为示例阈值提醒，并非 MetMalaysia 官方预警。</string>
+    <string name="btn_bg_check_now_label">立即运行一次后台检查</string>
+    <string name="btn_bg_simulate_label">⛈️ 后台模拟暴雨预警（调试）</string>
+    <string name="profile_summary_export_title">本机工单统计与 CSV 导出</string>
+    <string name="btn_export_csv_label">📄 导出并分享完整 SQLite 报告 (.CSV)</string>
+    <string name="btn_sync_now_label">☁️ 立即同步</string>
+    <string name="profile_privacy_default">报告优先保存在本地 SQLite 并与 ClearFlow 服务器同步，已启用 Claude 多模态 AI 与规则兜底。</string>
+</resources>
