@@ -51,7 +51,6 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -68,43 +67,6 @@ public class MapFragment extends Fragment {
     private static final int MY_LOCATION_INDEX = 4;   // last entry of originNames
     private static final long MAX_FIX_AGE_MS = 2 * 60 * 1000L;
     private static final long LOCATE_TIMEOUT_MS = 8000L;
-
-    // Route result states
-    private static final int ROUTE_SAFE_ROAD = 0;
-    private static final int ROUTE_DETOUR_ROAD = 1;
-    private static final int ROUTE_STRAIGHT_ESTIMATE = 2;
-    private static final int ROUTE_BLOCKED = 3;
-
-    private static class RoadRoute {
-        final List<GeoPoint> points;
-        final double distanceM;
-        final double durationS;
-
-        RoadRoute(List<GeoPoint> points, double distanceM, double durationS) {
-            this.points = points;
-            this.distanceM = distanceM;
-            this.durationS = durationS;
-        }
-    }
-
-    private static class RouteResult {
-        final List<GeoPoint> points;
-        final int state;
-        final String note;      // hazard affecting the direct route
-        final String endpointWarning;
-        final double distanceM; // <0 = unknown
-        final double durationS;
-
-        RouteResult(List<GeoPoint> points, int state, String note, String endpointWarning,
-                    double distanceM, double durationS) {
-            this.points = points;
-            this.state = state;
-            this.note = note;
-            this.endpointWarning = endpointWarning;
-            this.distanceM = distanceM;
-            this.durationS = durationS;
-        }
-    }
 
     private MapView mapView;
     private MapViewModel viewModel;
@@ -132,7 +94,7 @@ public class MapFragment extends Fragment {
     private volatile long routeRequestId = 0L;
     private String pendingRouteKey = null;
     private String cachedRouteKey = null;
-    private RouteResult cachedRoute = null;
+    private RouteHazardAnalyzer.RouteResult cachedRoute = null;
     private String userAgent = "UM-ClearFlow";
     private String lastSyncedMobilityPref = "";
 
@@ -408,10 +370,6 @@ public class MapFragment extends Fragment {
 
     // ------------------------------------------------------------------ Rendering
 
-    private static double radiusOf(HazardReport h) {
-        return "Critical".equalsIgnoreCase(h.severity) ? 95.0 : 55.0;
-    }
-
     private void renderMapOverlays() {
         if (mapView == null) return;
         mapView.getOverlays().clear();
@@ -447,7 +405,7 @@ public class MapFragment extends Fragment {
             mapView.getOverlays().add(outerHalo);
 
             Polygon coreCircle = new Polygon();
-            coreCircle.setPoints(Polygon.pointsAsCircle(pt, radiusOf(r)));
+            coreCircle.setPoints(Polygon.pointsAsCircle(pt, RouteHazardAnalyzer.radiusOf(r)));
             coreCircle.getFillPaint().setColor(isCritical
                     ? Color.argb(85, 220, 38, 38)
                     : Color.argb(75, 245, 158, 11));
@@ -566,13 +524,15 @@ public class MapFragment extends Fragment {
         final List<HazardReport> snapshot = new ArrayList<>(allReports); // snapshot objects are deep copies
 
         routeExecutor.execute(() -> {
-            RouteResult result;
+            RouteHazardAnalyzer.RouteResult result;
             try {
-                result = computeRoute(start, end, service, snapshot);
+                result = RouteHazardAnalyzer.computeRoute(start, end, snapshot,
+                        (coords, alt) -> fetchRoadRoutes(service, coords, alt));
             } catch (RuntimeException e) {
-                result = new RouteResult(Collections.emptyList(), ROUTE_STRAIGHT_ESTIMATE, "", "", -1, -1);
+                result = new RouteHazardAnalyzer.RouteResult(Collections.emptyList(),
+                        RouteHazardAnalyzer.ROUTE_STRAIGHT_ESTIMATE, "", "", -1, -1);
             }
-            final RouteResult finalResult = result;
+            final RouteHazardAnalyzer.RouteResult finalResult = result;
             mainHandler.post(() -> {
                 if (!isAdded() || mapView == null || requestId != routeRequestId) return;
                 cachedRoute = finalResult;
@@ -583,105 +543,10 @@ public class MapFragment extends Fragment {
         });
     }
 
-    /** Runs on a background thread. */
-    private RouteResult computeRoute(GeoPoint start, GeoPoint end, String service, List<HazardReport> reports) {
-        // Hazards sitting on the origin/destination themselves cannot be bypassed: warn, don't block.
-        List<HazardReport> avoidable = new ArrayList<>();
-        StringBuilder terminalNote = new StringBuilder();
-        for (HazardReport h : reports) {
-            if ("Resolved".equalsIgnoreCase(h.status)) continue;
-            GeoPoint hp = new GeoPoint(h.latitude, h.longitude);
-            double r = radiusOf(h);
-            if (hp.distanceToAsDouble(start) < r || hp.distanceToAsDouble(end) < r) {
-                if (terminalNote.length() > 0) terminalNote.append("; ");
-                terminalNote.append(h.title);
-            } else {
-                avoidable.add(h);
-            }
-        }
-        String terminal = terminalNote.length() > 0 ? terminalNote.toString() : "";
-
-        List<RoadRoute> roads = fetchRoadRoutes(service, Arrays.asList(start, end), true);
-        HazardReport firstHit = null;
-        for (int i = 0; i < roads.size(); i++) {
-            HazardReport hit = findHit(roads.get(i).points, avoidable);
-            if (hit == null) {
-                return new RouteResult(roads.get(i).points,
-                        i == 0 ? ROUTE_SAFE_ROAD : ROUTE_DETOUR_ROAD,
-                        firstHit == null ? "" : firstHit.title + " (" + firstHit.hazardType + ")", terminal,
-                        roads.get(i).distanceM, roads.get(i).durationS);
-            }
-            if (i == 0) firstHit = hit;
-        }
-
-        if (!roads.isEmpty() && firstHit != null) {
-            // Direct road(s) blocked: re-route through a via-point offset sideways from the hazard
-            for (GeoPoint via : detourWaypoints(firstHit, start, end)) {
-                List<RoadRoute> detour = fetchRoadRoutes(service, Arrays.asList(start, via, end), false);
-                if (!detour.isEmpty() && findHit(detour.get(0).points, avoidable) == null) {
-                    return new RouteResult(detour.get(0).points, ROUTE_DETOUR_ROAD,
-                            firstHit.title + " (" + firstHit.hazardType + ")", terminal,
-                            detour.get(0).distanceM, detour.get(0).durationS);
-                }
-            }
-            return new RouteResult(roads.get(0).points, ROUTE_BLOCKED,
-                    firstHit.title + " (" + firstHit.hazardType + ")", terminal,
-                    roads.get(0).distanceM, roads.get(0).durationS);
-        }
-
-        // Road routing service unreachable (offline): geometric corridor estimate, clearly labelled
-        List<List<GeoPoint>> candidates = geometricCandidates(start, end);
-        HazardReport directHit = null;
-        for (int i = 0; i < candidates.size(); i++) {
-            HazardReport hit = findHit(candidates.get(i), avoidable);
-            if (hit == null) {
-                return new RouteResult(candidates.get(i), ROUTE_STRAIGHT_ESTIMATE, "", terminal, -1, -1);
-            }
-            if (i == 0) directHit = hit;
-        }
-        return new RouteResult(candidates.get(0), ROUTE_BLOCKED,
-                directHit != null ? directHit.title + " (" + directHit.hazardType + ")" : "", terminal, -1, -1);
-    }
-
-    private List<List<GeoPoint>> geometricCandidates(GeoPoint start, GeoPoint end) {
-        double midLat = (start.getLatitude() + end.getLatitude()) / 2.0;
-        double midLon = (start.getLongitude() + end.getLongitude()) / 2.0;
-        double dLat = end.getLatitude() - start.getLatitude();
-        double dLon = end.getLongitude() - start.getLongitude();
-        double len = Math.hypot(dLat, dLon);
-        double normLat = len > 1e-5 ? -dLon / len : 0.0020;
-        double normLon = len > 1e-5 ? dLat / len : 0.0020;
-
-        List<List<GeoPoint>> c = new ArrayList<>();
-        c.add(Arrays.asList(start, new GeoPoint(midLat, midLon), end));
-        c.add(Arrays.asList(start,
-                new GeoPoint(midLat + normLat * 0.0020, midLon + normLon * 0.0020), end));
-        c.add(Arrays.asList(start,
-                new GeoPoint(midLat - normLat * 0.0022, midLon - normLon * 0.0022), end));
-        return c;
-    }
-
-    private List<GeoPoint> detourWaypoints(HazardReport h, GeoPoint start, GeoPoint end) {
-        double lat = h.latitude;
-        double lon = h.longitude;
-        double cosLat = Math.cos(Math.toRadians(lat));
-        double dLat = end.getLatitude() - start.getLatitude();
-        double dLonScaled = (end.getLongitude() - start.getLongitude()) * cosLat;
-        double len = Math.hypot(dLat, dLonScaled);
-        if (len < 1e-9) return Collections.emptyList();
-        double nLat = -dLonScaled / len;
-        double nLon = dLat / len;
-        double offMeters = radiusOf(h) + 80.0;
-        double offLat = offMeters / 111320.0;
-        double offLon = offMeters / (111320.0 * cosLat);
-        return Arrays.asList(
-                new GeoPoint(lat + nLat * offLat, lon + nLon * offLon),
-                new GeoPoint(lat - nLat * offLat, lon - nLon * offLon));
-    }
-
     /** Background thread only. Returns an empty list on any failure. */
-    private List<RoadRoute> fetchRoadRoutes(String service, List<GeoPoint> coords, boolean alternatives) {
-        List<RoadRoute> out = new ArrayList<>();
+    private List<RouteHazardAnalyzer.RoadRoute> fetchRoadRoutes(String service, List<GeoPoint> coords,
+                                                                boolean alternatives) {
+        List<RouteHazardAnalyzer.RoadRoute> out = new ArrayList<>();
         HttpURLConnection conn = null;
         try {
             StringBuilder sb = new StringBuilder(ROUTING_BASE).append(service).append("/route/v1/driving/");
@@ -718,7 +583,7 @@ public class MapFragment extends Fragment {
                     pts.add(new GeoPoint(c.getDouble(1), c.getDouble(0)));
                 }
                 if (pts.size() >= 2) {
-                    out.add(new RoadRoute(pts, r.optDouble("distance", -1), r.optDouble("duration", -1)));
+                    out.add(new RouteHazardAnalyzer.RoadRoute(pts, r.optDouble("distance", -1), r.optDouble("duration", -1)));
                 }
             }
         } catch (Exception ignored) {
@@ -729,86 +594,22 @@ public class MapFragment extends Fragment {
         return out;
     }
 
-    private void paintRoute(RouteResult r, String targetName, String mobility) {
-        if (r.points.isEmpty()) {
-            tvRouteStatus.setText("Route unavailable. Check current conditions and official UM guidance.");
-            return;
-        }
-
-        Polyline line = new Polyline();
-        line.setPoints(r.points);
-        int color;
-        switch (r.state) {
-            case ROUTE_SAFE_ROAD: color = Color.rgb(22, 163, 74); break;
-            case ROUTE_DETOUR_ROAD: color = Color.rgb(37, 99, 235); break;
-            case ROUTE_STRAIGHT_ESTIMATE: color = Color.rgb(217, 119, 6); break;
-            default: color = Color.rgb(220, 38, 38); break;
-        }
-        line.getOutlinePaint().setColor(color);
-        line.getOutlinePaint().setStrokeWidth(r.state == ROUTE_BLOCKED ? 8f : 11f);
-        mapView.getOverlays().add(line);
-
-        String stats = r.distanceM >= 0
-                ? String.format(Locale.US, "%.0f m, ~%.0f min", r.distanceM, Math.max(1.0, r.durationS / 60.0))
-                : "distance unknown";
-        String access = mobility.contains("Wheelchair")
-                ? " Ramps/steps/accessibility are NOT checked by this route." : "";
-        String terminal = r.endpointWarning.isEmpty() ? ""
-                : " ⚠️ Hazard reported at start/destination: " + r.endpointWarning + ".";
-        String verify = " Based only on reports on this device; verify conditions and official UM guidance before moving.";
-
-        switch (r.state) {
-            case ROUTE_SAFE_ROAD:
-                tvRouteStatus.setText("🟢 Road route avoiding recorded hazards (" + stats + ") → " + targetName
-                        + "." + terminal + access + verify);
-                break;
-            case ROUTE_DETOUR_ROAD:
-                tvRouteStatus.setText("🔵 The direct road crosses [" + r.note + "]. Detour road route shown ("
-                        + stats + ") → " + targetName + "." + terminal + access + verify);
-                break;
-            case ROUTE_STRAIGHT_ESTIMATE:
-                tvRouteStatus.setText("🟠 Road routing unavailable (offline?). Straight-line corridor estimate only → "
-                        + targetName + "; it may cross buildings or water." + terminal + access + verify);
-                break;
-            default:
-                tvRouteStatus.setText("🚨 Every candidate route crosses a locally recorded active hazard"
-                        + (r.note.isEmpty() ? "" : " [" + r.note + "]")
-                        + "." + terminal + " Follow current official UM instructions; if in immediate danger use SOS.");
-                break;
-        }
-    }
-
-    /** Densify to 10 m so a long segment cannot jump over a hazard circle. */
-    private List<GeoPoint> densifyRoute(List<GeoPoint> waypoints, double stepMeters) {
-        List<GeoPoint> dense = new ArrayList<>();
-        for (int i = 0; i < waypoints.size() - 1; i++) {
-            GeoPoint a = waypoints.get(i);
-            GeoPoint b = waypoints.get(i + 1);
-            double dist = a.distanceToAsDouble(b);
-            int steps = Math.max(1, (int) Math.ceil(dist / stepMeters));
-            for (int s = 0; s < steps; s++) {
-                double ratio = (double) s / steps;
-                dense.add(new GeoPoint(
-                        a.getLatitude() + ratio * (b.getLatitude() - a.getLatitude()),
-                        a.getLongitude() + ratio * (b.getLongitude() - a.getLongitude())));
+    private void paintRoute(RouteHazardAnalyzer.RouteResult r, String targetName, String mobility) {
+        if (!r.points.isEmpty()) {
+            Polyline line = new Polyline();
+            line.setPoints(r.points);
+            int color;
+            switch (r.state) {
+                case RouteHazardAnalyzer.ROUTE_SAFE_ROAD: color = Color.rgb(22, 163, 74); break;
+                case RouteHazardAnalyzer.ROUTE_DETOUR_ROAD: color = Color.rgb(37, 99, 235); break;
+                case RouteHazardAnalyzer.ROUTE_STRAIGHT_ESTIMATE: color = Color.rgb(217, 119, 6); break;
+                default: color = Color.rgb(220, 38, 38); break;
             }
+            line.getOutlinePaint().setColor(color);
+            line.getOutlinePaint().setStrokeWidth(r.state == RouteHazardAnalyzer.ROUTE_BLOCKED ? 8f : 11f);
+            mapView.getOverlays().add(line);
         }
-        if (!waypoints.isEmpty()) {
-            dense.add(waypoints.get(waypoints.size() - 1));
-        }
-        return dense;
-    }
-
-    private HazardReport findHit(List<GeoPoint> route, List<HazardReport> hazards) {
-        List<GeoPoint> dense = densifyRoute(route, 10.0);
-        for (HazardReport h : hazards) {
-            GeoPoint hp = new GeoPoint(h.latitude, h.longitude);
-            double radius = radiusOf(h);
-            for (GeoPoint p : dense) {
-                if (p.distanceToAsDouble(hp) < radius) return h;
-            }
-        }
-        return null;
+        tvRouteStatus.setText(RouteHazardAnalyzer.statusText(r, targetName, mobility));
     }
 
     private void syncMobilityFromProfileIfChanged(boolean triggerRender) {

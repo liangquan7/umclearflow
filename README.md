@@ -63,10 +63,10 @@ $clearflowVenv = Join-Path $env:TEMP "umclearflow-venv"
 & "$clearflowVenv\Scripts\python.exe" -m pytest -q evaluation
 ```
 
-- **Android**: 25 JVM unit tests passed. They cover weather rules, sync serialization, and repository behavior, including excluding local sample records from real report merging.
+- **Android**: 41 JVM unit tests passed. They cover weather rules, sync serialization, repository behavior (including excluding local sample records from real report merging), and safe-route hazard logic.
 - **Backend API**: 12 tests passed. They cover merging and retries, shared severity updates, Critical report resolution, photo upload access, and other API behavior.
 - **Two-emulator check**: A report submitted on one emulator appeared on the other. After a second report at the same landmark was merged, both emulators showed the original report upgraded to Critical.
-- **Route warning change**: The Android unit tests passed. The on-screen warning across route types remains to be checked on a device.
+- **Route warning change**: Route hazard and endpoint-warning logic now lives in [`RouteHazardAnalyzer`](app/src/main/java/com/um/clearflow/RouteHazardAnalyzer.java). Its 12 unit tests ([`RouteHazardAnalyzerTest`](app/src/test/java/com/um/clearflow/RouteHazardAnalyzerTest.java)) use a fake road router. They confirm that a hazard at the start or destination is reported, not treated as an obstacle, for direct, detour, offline-estimate and blocked routes. On a Pixel 9 emulator (API 37), the warning appeared for a hazard at the start (Pantai Gate), at the destination (KK12), and at both (FCSIT to KK12) on direct road routes, and on the offline straight-line estimate. Detour and blocked routes did not occur with the demo data on the emulator; they are covered by the unit tests.
 
 ## AI evaluation
 
